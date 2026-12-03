@@ -2,7 +2,12 @@
 # Nuit-de-l-Info-2026
 
 ## features
-### Frontend
-- Dashboard 
-- Telemetrics
-- Alerts
+per priority :
+1. 
+Dashboard, GPS, weather, health status, safety alerts
+2.
+Checklists, equipment inventory, battery monitoring, task management
+3. 
+Sensor integration, robot status, remote monitoring
+4.
+Fatigue detection, automatic risk analysis, mission reports
