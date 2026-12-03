@@ -1,0 +1,10 @@
+{
+  "device_id": "dev-gps-01",
+  "status": "online",
+  "connection": "connected",
+  "battery": { "level": 58, "unit": "%", "charging": false },
+  "signal_strength_dbm": -72,
+  "uptime_seconds": 268320,
+  "last_seen": "2026-12-03T10:15:00Z",
+  "issues": []
+}

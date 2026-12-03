@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "id": "checkin-0041", "kind": "ok", "at": "2026-12-03T09:45:00Z", "note": "Starting the climb." },
+    { "id": "checkin-0040", "kind": "ok", "at": "2026-12-03T08:45:00Z", "note": null },
+    { "id": "checkin-0039", "kind": "ok", "at": "2026-12-03T07:45:00Z", "note": null }
+  ],
+  "total": 3,
+  "last_id": 41
+}

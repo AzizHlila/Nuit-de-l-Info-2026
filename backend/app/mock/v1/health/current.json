@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "source_device_id": "dev-hm-01",
+  "level": "elevated",
+  "activity": "walking",
+  "measurements": [
+    { "metric": "heart_rate", "value": 158, "unit": "bpm", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "spo2", "value": 96, "unit": "% SpO2", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "normal" },
+    { "metric": "body_temperature", "value": 38.1, "unit": "°C", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "respiration_rate", "value": 24, "unit": "breaths/min", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "hrv", "value": 22, "unit": "ms", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "low" },
+    { "metric": "hydration", "value": 68, "unit": "%", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "low" },
+    { "metric": "fatigue_index", "value": 54, "unit": "index", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" }
+  ]
+}

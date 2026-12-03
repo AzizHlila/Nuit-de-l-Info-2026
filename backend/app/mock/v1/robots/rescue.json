@@ -1,0 +1,24 @@
+{
+  "dev-robot-01": {
+    "robot_id": "dev-robot-01",
+    "available": true,
+    "armed": false,
+    "state": "idle",
+    "target": null,
+    "eta": null,
+    "distance_to_target_m": null,
+    "last_ordered_at": null,
+    "summary": "Auto-return ready. Mule can carry the explorer back to camp or to the helipad."
+  },
+  "dev-robot-02": {
+    "robot_id": "dev-robot-02",
+    "available": false,
+    "armed": false,
+    "state": "idle",
+    "target": null,
+    "eta": null,
+    "distance_to_target_m": null,
+    "last_ordered_at": null,
+    "summary": "Patrol robot has no transport capacity, rescue unavailable."
+  }
+}

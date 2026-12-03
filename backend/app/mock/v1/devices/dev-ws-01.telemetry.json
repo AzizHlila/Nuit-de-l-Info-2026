@@ -1,0 +1,61 @@
+{
+  "device_id": "dev-ws-01",
+  "from": "2026-12-03T09:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "15m",
+  "items": [
+    {
+      "timestamp": "2026-12-03T09:15:00Z",
+      "values": {
+        "air_temperature": 36.1,
+        "humidity": 16,
+        "wind_speed": 14.2
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:30:00Z",
+      "values": {
+        "air_temperature": 37.4,
+        "humidity": 15,
+        "wind_speed": 15.0
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:45:00Z",
+      "values": {
+        "air_temperature": 38.6,
+        "humidity": 14,
+        "wind_speed": 16.1
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:00:00Z",
+      "values": {
+        "air_temperature": 40.2,
+        "humidity": 13,
+        "wind_speed": 17.1
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:15:00Z",
+      "values": {
+        "air_temperature": 41.5,
+        "humidity": 12,
+        "wind_speed": 18.4
+      }
+    }
+  ],
+  "units": {
+    "air_temperature": "°C",
+    "humidity": "%",
+    "wind_speed": "m/s"
+  },
+  "total": 5,
+  "limit": 50,
+  "offset": 0,
+  "metrics": [
+    "air_temperature",
+    "humidity",
+    "wind_speed"
+  ]
+}

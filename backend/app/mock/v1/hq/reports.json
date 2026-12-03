@@ -1,0 +1,47 @@
+{
+  "items": [
+    {
+      "id": "report-0018",
+      "status": "sent",
+      "generated_at": "2026-12-03T10:00:00Z",
+      "sent_at": "2026-12-03T10:00:04Z",
+      "channel": "satellite",
+      "health_level": "elevated",
+      "vigilance_level": "nominal",
+      "summary": "Explorer active, vitals elevated after a climb."
+    },
+    {
+      "id": "report-0017",
+      "status": "sent",
+      "generated_at": "2026-12-03T09:00:00Z",
+      "sent_at": "2026-12-03T09:00:06Z",
+      "channel": "satellite",
+      "health_level": "nominal",
+      "vigilance_level": "nominal",
+      "summary": "Explorer walking, performance nominal."
+    },
+    {
+      "id": "report-0016",
+      "status": "failed",
+      "generated_at": "2026-12-03T08:00:00Z",
+      "sent_at": null,
+      "channel": "hf_radio",
+      "health_level": "nominal",
+      "vigilance_level": "nominal",
+      "summary": "Explorer walking. Transmission failed, retried on satellite."
+    },
+    {
+      "id": "report-0015",
+      "status": "sent",
+      "generated_at": "2026-12-03T07:00:00Z",
+      "sent_at": "2026-12-03T07:00:03Z",
+      "channel": "satellite",
+      "health_level": "nominal",
+      "vigilance_level": "nominal",
+      "summary": "Explorer rested through the night, resuming the traverse."
+    }
+  ],
+  "total": 4,
+  "last_id": 18,
+  "reporting_interval_minutes": 60
+}

@@ -1,0 +1,61 @@
+{
+  "device_id": "dev-camp-01",
+  "from": "2026-12-03T09:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "15m",
+  "items": [
+    {
+      "timestamp": "2026-12-03T09:15:00Z",
+      "values": {
+        "tank_level": 132,
+        "flow_rate": 0.0,
+        "tds": 338
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:30:00Z",
+      "values": {
+        "tank_level": 130,
+        "flow_rate": 0.1,
+        "tds": 339
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:45:00Z",
+      "values": {
+        "tank_level": 128,
+        "flow_rate": 0.1,
+        "tds": 339
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:00:00Z",
+      "values": {
+        "tank_level": 126,
+        "flow_rate": 0.1,
+        "tds": 340
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:15:00Z",
+      "values": {
+        "tank_level": 124,
+        "flow_rate": 0.1,
+        "tds": 340
+      }
+    }
+  ],
+  "units": {
+    "tank_level": "L",
+    "flow_rate": "L/min",
+    "tds": "ppm"
+  },
+  "total": 5,
+  "limit": 50,
+  "offset": 0,
+  "metrics": [
+    "tank_level",
+    "flow_rate",
+    "tds"
+  ]
+}

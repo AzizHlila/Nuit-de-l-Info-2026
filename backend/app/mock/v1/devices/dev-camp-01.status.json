@@ -1,0 +1,10 @@
+{
+  "device_id": "dev-camp-01",
+  "status": "online",
+  "connection": "connected",
+  "battery": { "level": 100, "unit": "%", "charging": true },
+  "signal_strength_dbm": -49,
+  "uptime_seconds": 421100,
+  "last_seen": "2026-12-03T10:14:58Z",
+  "issues": []
+}

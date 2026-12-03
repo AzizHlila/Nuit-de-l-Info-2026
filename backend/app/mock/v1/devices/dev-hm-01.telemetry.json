@@ -1,0 +1,61 @@
+{
+  "device_id": "dev-hm-01",
+  "from": "2026-12-03T09:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "15m",
+  "items": [
+    {
+      "timestamp": "2026-12-03T09:15:00Z",
+      "values": {
+        "heart_rate": 118,
+        "spo2": 97,
+        "body_temperature": 37.4
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:30:00Z",
+      "values": {
+        "heart_rate": 126,
+        "spo2": 97,
+        "body_temperature": 37.6
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:45:00Z",
+      "values": {
+        "heart_rate": 139,
+        "spo2": 96,
+        "body_temperature": 37.9
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:00:00Z",
+      "values": {
+        "heart_rate": 148,
+        "spo2": 96,
+        "body_temperature": 38.0
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:15:00Z",
+      "values": {
+        "heart_rate": 158,
+        "spo2": 96,
+        "body_temperature": 38.1
+      }
+    }
+  ],
+  "units": {
+    "heart_rate": "bpm",
+    "spo2": "% SpO2",
+    "body_temperature": "°C"
+  },
+  "total": 5,
+  "limit": 50,
+  "offset": 0,
+  "metrics": [
+    "heart_rate",
+    "spo2",
+    "body_temperature"
+  ]
+}

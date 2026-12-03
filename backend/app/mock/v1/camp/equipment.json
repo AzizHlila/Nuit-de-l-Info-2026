@@ -1,0 +1,87 @@
+{
+  "items": [
+    {
+      "id": "eq-radio-01",
+      "name": "Satellite phone",
+      "category": "communication",
+      "status": "ready",
+      "battery": { "level": 82, "unit": "%", "charging": false },
+      "quantity": 1,
+      "assigned_to": "camp",
+      "last_checked": "2026-12-03T08:00:00Z"
+    },
+    {
+      "id": "eq-drone-01",
+      "name": "Survey drone",
+      "category": "recon",
+      "status": "low_battery",
+      "battery": { "level": 18, "unit": "%", "charging": true },
+      "quantity": 1,
+      "assigned_to": "camp",
+      "last_checked": "2026-12-03T09:15:00Z"
+    },
+    {
+      "id": "eq-beacon-01",
+      "name": "Emergency beacon",
+      "category": "safety",
+      "status": "faulty",
+      "battery": { "level": 71, "unit": "%", "charging": false },
+      "quantity": 1,
+      "assigned_to": "explorer",
+      "last_checked": "2026-12-03T07:20:00Z"
+    },
+    {
+      "id": "eq-kit-01",
+      "name": "First aid kit",
+      "category": "medical",
+      "status": "ready",
+      "battery": null,
+      "quantity": 2,
+      "assigned_to": "camp",
+      "last_checked": "2026-12-02T18:00:00Z"
+    },
+    {
+      "id": "eq-panel-01",
+      "name": "Portable solar panel",
+      "category": "energy",
+      "status": "in_use",
+      "battery": { "level": 100, "unit": "%", "charging": true },
+      "quantity": 1,
+      "assigned_to": "explorer",
+      "last_checked": "2026-12-03T06:00:00Z"
+    },
+    {
+      "id": "eq-winch-01",
+      "name": "Hand winch",
+      "category": "recovery",
+      "status": "ready",
+      "battery": null,
+      "quantity": 1,
+      "assigned_to": "camp",
+      "last_checked": "2026-12-01T14:00:00Z"
+    },
+    {
+      "id": "eq-radio-02",
+      "name": "VHF handheld radio",
+      "category": "communication",
+      "status": "low_battery",
+      "battery": { "level": 12, "unit": "%", "charging": false },
+      "quantity": 2,
+      "assigned_to": "camp",
+      "last_checked": "2026-12-03T09:40:00Z"
+    },
+    {
+      "id": "eq-cook-01",
+      "name": "Field stove",
+      "category": "kitchen",
+      "status": "ready",
+      "battery": null,
+      "quantity": 1,
+      "assigned_to": "camp",
+      "last_checked": "2026-12-02T19:30:00Z"
+    }
+  ],
+  "total": 8,
+  "limit": 50,
+  "offset": 0
+}

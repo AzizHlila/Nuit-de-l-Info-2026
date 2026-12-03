@@ -1,0 +1,14 @@
+{
+  "id": "cl-daily",
+  "type": "daily",
+  "title": "Daily safety checks",
+  "status": "not_started",
+  "progress": { "completed": 0, "total": 4 },
+  "updated_at": "2026-12-03T06:00:00Z",
+  "items": [
+    { "id": "cl-daily-1", "label": "Check water tank level", "done": false, "required": true, "done_at": null, "note": null },
+    { "id": "cl-daily-2", "label": "Inspect solar cable (array B)", "done": false, "required": true, "done_at": null, "note": null },
+    { "id": "cl-daily-3", "label": "Radio check with base support", "done": false, "required": true, "done_at": null, "note": null },
+    { "id": "cl-daily-4", "label": "Log daily route deviations", "done": false, "required": false, "done_at": null, "note": null }
+  ]
+}

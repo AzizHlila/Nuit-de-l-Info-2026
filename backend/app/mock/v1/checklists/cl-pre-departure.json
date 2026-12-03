@@ -1,0 +1,17 @@
+{
+  "id": "cl-pre-departure",
+  "type": "pre_departure",
+  "title": "Pre-departure checks",
+  "status": "in_progress",
+  "progress": { "completed": 4, "total": 7 },
+  "updated_at": "2026-12-03T08:10:00Z",
+  "items": [
+    { "id": "cl-pre-departure-1", "label": "Check tyre pressure", "done": true, "required": true, "done_at": "2026-12-03T07:50:00Z", "note": null },
+    { "id": "cl-pre-departure-2", "label": "Charge satellite phone", "done": true, "required": true, "done_at": "2026-12-03T07:55:00Z", "note": null },
+    { "id": "cl-pre-departure-3", "label": "Fill water jerrycans", "done": true, "required": true, "done_at": "2026-12-03T08:10:00Z", "note": "6 jerrycans filled." },
+    { "id": "cl-pre-departure-4", "label": "Pack dust goggles", "done": true, "required": true, "done_at": "2026-12-03T08:10:00Z", "note": null },
+    { "id": "cl-pre-departure-5", "label": "Test emergency beacon", "done": false, "required": true, "done_at": null, "note": null },
+    { "id": "cl-pre-departure-6", "label": "Download offline maps", "done": false, "required": false, "done_at": null, "note": null },
+    { "id": "cl-pre-departure-7", "label": "Log planned route", "done": false, "required": false, "done_at": null, "note": null }
+  ]
+}

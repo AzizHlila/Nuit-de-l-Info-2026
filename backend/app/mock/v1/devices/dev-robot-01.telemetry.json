@@ -1,0 +1,61 @@
+{
+  "device_id": "dev-robot-01",
+  "from": "2026-12-03T09:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "15m",
+  "items": [
+    {
+      "timestamp": "2026-12-03T09:15:00Z",
+      "values": {
+        "battery_level": 42,
+        "cargo_weight": 18.4,
+        "motor_temperature": 61.2
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:30:00Z",
+      "values": {
+        "battery_level": 39,
+        "cargo_weight": 18.4,
+        "motor_temperature": 66.8
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:45:00Z",
+      "values": {
+        "battery_level": 36,
+        "cargo_weight": 18.4,
+        "motor_temperature": 72.4
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:00:00Z",
+      "values": {
+        "battery_level": 33,
+        "cargo_weight": 18.4,
+        "motor_temperature": 74.9
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:15:00Z",
+      "values": {
+        "battery_level": 31,
+        "cargo_weight": 18.4,
+        "motor_temperature": 76.1
+      }
+    }
+  ],
+  "units": {
+    "battery_level": "%",
+    "cargo_weight": "kg",
+    "motor_temperature": "°C"
+  },
+  "total": 5,
+  "limit": 50,
+  "offset": 0,
+  "metrics": [
+    "battery_level",
+    "cargo_weight",
+    "motor_temperature"
+  ]
+}

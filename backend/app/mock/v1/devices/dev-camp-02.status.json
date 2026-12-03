@@ -1,0 +1,13 @@
+{
+  "device_id": "dev-camp-02",
+  "status": "offline",
+  "connection": "disconnected",
+  "battery": { "level": 0, "unit": "%", "charging": false },
+  "signal_strength_dbm": null,
+  "uptime_seconds": 0,
+  "last_seen": "2026-12-03T06:02:11Z",
+  "issues": [
+    { "code": "no_telemetry", "severity": "critical", "message": "No telemetry received for 4 hours.", "since": "2026-12-03T06:02:11Z" },
+    { "code": "damaged_connector", "severity": "warning", "message": "MC4 connector damaged on array B.", "since": "2026-12-03T09:30:00Z" }
+  ]
+}

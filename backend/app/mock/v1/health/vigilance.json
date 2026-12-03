@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "level": "elevated",
+  "consciousness_confirmed": true,
+  "last_checkin_at": "2026-12-03T09:45:00Z",
+  "minutes_since_checkin": 30,
+  "checkin_interval_minutes": 60,
+  "last_movement_at": "2026-12-03T10:14:30Z",
+  "minutes_since_movement": 1,
+  "response_time_ms": 4200,
+  "responsiveness": "slow",
+  "activity_level": "walking",
+  "summary": "Explorer confirmed OK 30 minutes ago but reaction time is above the safe threshold.",
+  "escalation": {
+    "next_checkin_due_at": "2026-12-03T10:45:00Z",
+    "auto_alert_after_minutes": 90,
+    "hq_notified": false
+  }
+}

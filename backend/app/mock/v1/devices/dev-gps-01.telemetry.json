@@ -1,0 +1,61 @@
+{
+  "device_id": "dev-gps-01",
+  "from": "2026-12-03T09:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "15m",
+  "items": [
+    {
+      "timestamp": "2026-12-03T09:15:00Z",
+      "values": {
+        "speed_mps": 1.2,
+        "satellites": 8,
+        "altitude_m": 610.5
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:30:00Z",
+      "values": {
+        "speed_mps": 1.1,
+        "satellites": 9,
+        "altitude_m": 610.9
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:45:00Z",
+      "values": {
+        "speed_mps": 1.0,
+        "satellites": 9,
+        "altitude_m": 611.2
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:00:00Z",
+      "values": {
+        "speed_mps": 1.2,
+        "satellites": 9,
+        "altitude_m": 611.7
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:15:00Z",
+      "values": {
+        "speed_mps": 1.2,
+        "satellites": 9,
+        "altitude_m": 612.4
+      }
+    }
+  ],
+  "units": {
+    "speed_mps": "m/s",
+    "satellites": "count",
+    "altitude_m": "m"
+  },
+  "total": 5,
+  "limit": 50,
+  "offset": 0,
+  "metrics": [
+    "speed_mps",
+    "satellites",
+    "altitude_m"
+  ]
+}

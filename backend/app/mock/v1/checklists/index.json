@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "id": "cl-pre-departure",
+      "type": "pre_departure",
+      "title": "Pre-departure checks",
+      "status": "in_progress",
+      "progress": { "completed": 4, "total": 7 },
+      "updated_at": "2026-12-03T08:10:00Z"
+    },
+    {
+      "id": "cl-arrival",
+      "type": "arrival",
+      "title": "Camp arrival checks",
+      "status": "completed",
+      "progress": { "completed": 5, "total": 5 },
+      "updated_at": "2026-12-02T17:40:00Z"
+    },
+    {
+      "id": "cl-daily",
+      "type": "daily",
+      "title": "Daily safety checks",
+      "status": "not_started",
+      "progress": { "completed": 0, "total": 4 },
+      "updated_at": "2026-12-03T06:00:00Z"
+    }
+  ],
+  "total": 3,
+  "limit": 50,
+  "offset": 0
+}

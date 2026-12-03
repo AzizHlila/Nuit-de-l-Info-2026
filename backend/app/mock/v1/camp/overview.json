@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "name": "Base Camp Alpha",
+  "location": {
+    "lat": -24.72739,
+    "lon": 15.342391,
+    "description": "camp_center"
+  },
+  "status": "warning",
+  "occupants": 2,
+  "water": {
+    "reserve_percent": 62,
+    "days_remaining": 5,
+    "status": "nominal"
+  },
+  "energy": {
+    "battery_percent": 74,
+    "solar_output_w": 640,
+    "wind_output_w": 180,
+    "status": "nominal"
+  },
+  "infrastructure": {
+    "total": 7,
+    "online": 6,
+    "degraded": 1,
+    "offline": 0
+  },
+  "helipad": {
+    "available": true,
+    "distance_m": 1480,
+    "bearing_deg": 288
+  },
+  "equipment": {
+    "total": 8,
+    "ready": 6,
+    "low_battery": 1,
+    "faulty": 1
+  }
+}

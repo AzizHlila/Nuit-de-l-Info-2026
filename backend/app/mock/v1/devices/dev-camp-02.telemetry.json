@@ -1,0 +1,20 @@
+{
+  "device_id": "dev-camp-02",
+  "from": "2026-12-03T09:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "15m",
+  "items": [],
+  "units": {
+    "battery_level": "%",
+    "solar_output": "W",
+    "load_power": "W"
+  },
+  "total": 0,
+  "limit": 50,
+  "offset": 0,
+  "metrics": [
+    "battery_level",
+    "solar_output",
+    "load_power"
+  ]
+}

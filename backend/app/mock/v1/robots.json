@@ -1,0 +1,89 @@
+{
+  "items": [
+    {
+      "id": "dev-robot-01",
+      "name": "Transport mule QrX16",
+      "role": "transport_mule",
+      "model": "MockRover v1",
+      "status": "degraded",
+      "connection": "weak",
+      "battery": {
+        "level": 31,
+        "unit": "%",
+        "charging": true
+      },
+      "position": {
+        "lat": -24.74199,
+        "lon": 15.368591,
+        "altitude_m": 611.0,
+        "accuracy_m": 3.0,
+        "timestamp": "2026-12-03T10:14:47Z"
+      },
+      "following_explorer": true,
+      "distance_to_explorer_m": 14.2,
+      "cargo": {
+        "mass_kg": 18.4,
+        "items": 6
+      },
+      "mode": "follow",
+      "last_seen": "2026-12-03T10:14:47Z",
+      "capabilities": [
+        "autonomous_navigation",
+        "cargo_transport",
+        "explorer_return",
+        "camera"
+      ],
+      "sensors": [
+        "camera",
+        "wheel_temperature",
+        "imu",
+        "gps"
+      ],
+      "rescue_targets": [
+        "camp",
+        "helipad"
+      ],
+      "notes": "Left wheel motor running hot.",
+      "distance_to_camp_m": 2840
+    },
+    {
+      "id": "dev-robot-02",
+      "name": "Perimeter patrol CH2019",
+      "role": "patrol",
+      "model": "MockPatrol v1",
+      "status": "online",
+      "connection": "connected",
+      "battery": {
+        "level": 72,
+        "unit": "%",
+        "charging": false
+      },
+      "position": {
+        "lat": -24.72799,
+        "lon": 15.342991,
+        "altitude_m": 607.5,
+        "accuracy_m": 2.5,
+        "timestamp": "2026-12-03T10:15:00Z"
+      },
+      "following_explorer": false,
+      "distance_to_explorer_m": null,
+      "cargo": null,
+      "mode": "perimeter_patrol",
+      "last_seen": "2026-12-03T10:15:00Z",
+      "capabilities": [
+        "perimeter_patrol",
+        "wildlife_detection",
+        "night_vision"
+      ],
+      "sensors": [
+        "thermal_camera",
+        "motion",
+        "gps",
+        "microphone"
+      ],
+      "rescue_targets": [],
+      "notes": "Patrol radius 400 m around the camp.",
+      "distance_to_camp_m": 66
+    }
+  ]
+}

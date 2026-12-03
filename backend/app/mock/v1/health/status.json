@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "level": "elevated",
+  "summary": "Heart rate and body temperature are above the safe range for this activity.",
+  "flags": [
+    { "metric": "heart_rate", "status": "high", "value": 158, "unit": "bpm", "since": "2026-12-03T10:12:30Z", "threshold": 150 },
+    { "metric": "body_temperature", "status": "high", "value": 38.1, "unit": "°C", "since": "2026-12-03T09:58:00Z", "threshold": 37.8 }
+  ],
+  "recommendations": [
+    "Stop and rest in the shade for 10 minutes.",
+    "Drink 500 ml of water.",
+    "Re-check vitals after 10 minutes."
+  ],
+  "related_alert_ids": ["alert-0007"]
+}

@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "source_device_id": "dev-camp-01",
+  "tanks": [
+    { "id": "tank-01", "name": "Main tank", "capacity_l": 200, "level_l": 124, "percent": 62, "status": "nominal" },
+    { "id": "tank-02", "name": "Jerrycans", "capacity_l": 60, "level_l": 24, "percent": 40, "status": "low" }
+  ],
+  "total_reserve_l": 148,
+  "daily_consumption_l": 28,
+  "days_remaining": 5,
+  "quality": { "potable": true, "tds_ppm": 340, "status": "ok" },
+  "status": "low"
+}

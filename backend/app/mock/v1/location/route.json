@@ -1,0 +1,52 @@
+{
+  "route_id": "route-01",
+  "name": "Day 4 traverse",
+  "status": "active",
+  "started_at": "2026-12-03T06:00:00Z",
+  "total_distance_m": 14200,
+  "completed_distance_m": 8740,
+  "progress_percent": 62,
+  "current_leg_index": 2,
+  "legs": [
+    {
+      "index": 0,
+      "name": "Camp → dry riverbed",
+      "status": "completed",
+      "waypoints": [
+        { "id": "wp-01", "name": "Base Camp", "lat": -24.72739, "lon": 15.342391, "reached": true, "eta": "2026-12-03T06:00:00Z" },
+        { "id": "wp-02", "name": "Dry riverbed", "lat": -24.73369, "lon": 15.355191, "reached": true, "eta": "2026-12-03T07:40:00Z" }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Dry riverbed → dune shoulder",
+      "status": "completed",
+      "waypoints": [
+        { "id": "wp-03", "name": "Dune shoulder", "lat": -24.73879, "lon": 15.364091, "reached": true, "eta": "2026-12-03T09:10:00Z" }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Dune shoulder → ridge waypoint",
+      "status": "active",
+      "waypoints": [
+        { "id": "wp-04", "name": "Ridge", "lat": -24.74169, "lon": 15.369191, "reached": false, "eta": "2026-12-03T11:20:00Z" }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Ridge → camp return",
+      "status": "planned",
+      "waypoints": [
+        { "id": "wp-05", "name": "Camp return", "lat": -24.72739, "lon": 15.342391, "reached": false, "eta": "2026-12-03T16:30:00Z" }
+      ]
+    }
+  ],
+  "waypoints": [
+    { "id": "wp-01", "name": "Base Camp", "lat": -24.72739, "lon": 15.342391, "reached": true, "reached_at": "2026-12-03T06:00:00Z" },
+    { "id": "wp-02", "name": "Dry riverbed", "lat": -24.73369, "lon": 15.355191, "reached": true, "reached_at": "2026-12-03T07:40:00Z" },
+    { "id": "wp-03", "name": "Dune shoulder", "lat": -24.73879, "lon": 15.364091, "reached": true, "reached_at": "2026-12-03T09:10:00Z" },
+    { "id": "wp-04", "name": "Ridge", "lat": -24.74169, "lon": 15.369191, "reached": false, "reached_at": null },
+    { "id": "wp-05", "name": "Camp return", "lat": -24.72739, "lon": 15.342391, "reached": false, "reached_at": null }
+  ]
+}

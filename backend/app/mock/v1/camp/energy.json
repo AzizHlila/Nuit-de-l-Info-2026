@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "source_device_id": "dev-camp-02",
+  "battery": { "capacity_wh": 4800, "level_wh": 3552, "percent": 74, "status": "nominal" },
+  "solar": { "output_w": 640, "daily_yield_wh": 3820, "array_efficiency_percent": 71, "status": "nominal" },
+  "wind": { "output_w": 180, "daily_yield_wh": 1240, "rotor_rpm": 96, "wind_speed_mps": 9.4, "status": "nominal" },
+  "production_total_w": 820,
+  "consumption": { "current_w": 410, "daily_use_wh": 2960 },
+  "autonomy_hours": 8.6,
+  "alerts": [],
+  "status": "nominal"
+}

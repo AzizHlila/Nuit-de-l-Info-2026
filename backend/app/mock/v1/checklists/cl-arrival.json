@@ -1,0 +1,15 @@
+{
+  "id": "cl-arrival",
+  "type": "arrival",
+  "title": "Camp arrival checks",
+  "status": "completed",
+  "progress": { "completed": 5, "total": 5 },
+  "updated_at": "2026-12-02T17:40:00Z",
+  "items": [
+    { "id": "cl-arrival-1", "label": "Secure the shelter against wind", "done": true, "required": true, "done_at": "2026-12-02T15:20:00Z", "note": null },
+    { "id": "cl-arrival-2", "label": "Deploy solar arrays", "done": true, "required": true, "done_at": "2026-12-02T15:45:00Z", "note": null },
+    { "id": "cl-arrival-3", "label": "Prime the water pump", "done": true, "required": true, "done_at": "2026-12-02T16:10:00Z", "note": null },
+    { "id": "cl-arrival-4", "label": "Check radio link with base", "done": true, "required": true, "done_at": "2026-12-02T16:40:00Z", "note": null },
+    { "id": "cl-arrival-5", "label": "Record camp position", "done": true, "required": false, "done_at": "2026-12-02T17:40:00Z", "note": "lat -24.4655, lon 15.2013" }
+  ]
+}

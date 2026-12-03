@@ -1,0 +1,13 @@
+{
+  "robot_id": "dev-robot-01",
+  "status": "degraded",
+  "mode": "follow",
+  "connection": "weak",
+  "battery": { "level": 31, "unit": "%", "charging": true },
+  "signal_strength_dbm": -78,
+  "uptime_seconds": 34120,
+  "last_seen": "2026-12-03T10:14:47Z",
+  "issues": [
+    { "code": "motor_overheat", "severity": "warning", "message": "Left wheel motor temperature above limit.", "since": "2026-12-03T09:40:00Z" }
+  ]
+}

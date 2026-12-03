@@ -1,0 +1,55 @@
+# Local stack for the explorer assistance backend.
+#
+#   docker compose up --build
+#   -> API   http://localhost:8000/docs
+#   -> Mongo mongodb://localhost:27018  (27017 is used by esg-mongodb on this host)
+#
+# Run the API alone against your own Mongo:
+#   MONGO_URL=mongodb://user:pass@host:27017 docker compose up --build api
+#
+# Rebuild after editing the backend code:
+#   docker compose up -d --build api
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: ndi2026-mongo
+    restart: unless-stopped
+    ports:
+      # Host port 27018 to avoid clashing with the existing esg-mongodb container.
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      # No auth for the hackathon stack; set these if you expose the port.
+      MONGO_INITDB_DATABASE: explorerdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ndi2026-api
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: explorerdb
+      # Re-seed the database from app/mock/v1 on boot. `MONGO_SEED=0 docker compose up -d`
+      # keeps the previous state instead.
+      MONGO_SEED: "${MONGO_SEED:-1}"
+    # Code is baked into the image (backend/Dockerfile). After editing the code:
+    #   docker compose up -d --build api
+    # Hot reload is not used here: on SELinux hosts bind-mounting ./app requires
+    # relabelling the working tree (`:z`), and the night flow is rebuild-and-go.
+
+volumes:
+  mongo-data:

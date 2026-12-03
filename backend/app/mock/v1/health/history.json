@@ -1,0 +1,67 @@
+{
+  "from": "2026-12-03T04:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "1h",
+  "metrics": [
+    "heart_rate",
+    "spo2"
+  ],
+  "units": {
+    "heart_rate": "bpm",
+    "spo2": "% SpO2"
+  },
+  "items": [
+    {
+      "timestamp": "2026-12-03T04:15:00Z",
+      "values": {
+        "heart_rate": 72,
+        "spo2": 98
+      }
+    },
+    {
+      "timestamp": "2026-12-03T05:15:00Z",
+      "values": {
+        "heart_rate": 68,
+        "spo2": 98
+      }
+    },
+    {
+      "timestamp": "2026-12-03T06:15:00Z",
+      "values": {
+        "heart_rate": 88,
+        "spo2": 98
+      }
+    },
+    {
+      "timestamp": "2026-12-03T07:15:00Z",
+      "values": {
+        "heart_rate": 104,
+        "spo2": 97
+      }
+    },
+    {
+      "timestamp": "2026-12-03T08:15:00Z",
+      "values": {
+        "heart_rate": 126,
+        "spo2": 97
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:15:00Z",
+      "values": {
+        "heart_rate": 118,
+        "spo2": 97
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:15:00Z",
+      "values": {
+        "heart_rate": 158,
+        "spo2": 96
+      }
+    }
+  ],
+  "total": 7,
+  "limit": 50,
+  "offset": 0
+}

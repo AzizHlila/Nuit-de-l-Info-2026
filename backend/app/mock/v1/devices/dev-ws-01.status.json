@@ -1,0 +1,10 @@
+{
+  "device_id": "dev-ws-01",
+  "status": "online",
+  "connection": "connected",
+  "battery": { "level": 87, "unit": "%", "charging": false },
+  "signal_strength_dbm": -54,
+  "uptime_seconds": 268400,
+  "last_seen": "2026-12-03T10:14:52Z",
+  "issues": []
+}

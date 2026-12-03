@@ -1,0 +1,15 @@
+{
+  "from": "2026-12-03T00:00:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "bucket": "1h",
+  "items": [
+    { "from": "2026-12-03T06:00:00Z", "to": "2026-12-03T07:00:00Z", "dominant_activity": "heavy_lifting", "active_minutes": 52, "steps": 410, "calories": 310, "avg_heart_rate": 128, "max_heart_rate": 146, "rest_minutes": 8 },
+    { "from": "2026-12-03T07:00:00Z", "to": "2026-12-03T08:00:00Z", "dominant_activity": "walking", "active_minutes": 58, "steps": 4820, "calories": 340, "avg_heart_rate": 121, "max_heart_rate": 139, "rest_minutes": 2 },
+    { "from": "2026-12-03T08:00:00Z", "to": "2026-12-03T09:00:00Z", "dominant_activity": "walking", "active_minutes": 49, "steps": 3980, "calories": 296, "avg_heart_rate": 134, "max_heart_rate": 152, "rest_minutes": 11 },
+    { "from": "2026-12-03T09:00:00Z", "to": "2026-12-03T10:00:00Z", "dominant_activity": "walking", "active_minutes": 47, "steps": 3120, "calories": 290, "avg_heart_rate": 132, "max_heart_rate": 151, "rest_minutes": 13 },
+    { "from": "2026-12-03T10:00:00Z", "to": "2026-12-03T10:15:00Z", "dominant_activity": "resting", "active_minutes": 0, "steps": 120, "calories": 42, "avg_heart_rate": 149, "max_heart_rate": 158, "rest_minutes": 15 }
+  ],
+  "total": 5,
+  "limit": 50,
+  "offset": 0
+}

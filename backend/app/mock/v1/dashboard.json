@@ -1,0 +1,144 @@
+{
+  "generated_at": "2026-12-03T10:15:00Z",
+  "scenario": "normal",
+  "explorer": {
+    "id": "exp-01",
+    "name": "Explorer",
+    "status": "active",
+    "day": 4,
+    "timezone": "Africa/Windhoek"
+  },
+  "environment": {
+    "summary": "Hot and dry, strong crosswind",
+    "timestamp": "2026-12-03T10:15:00Z",
+    "metrics": [
+      {
+        "metric": "air_temperature",
+        "value": 41.5,
+        "unit": "°C",
+        "status": "high"
+      },
+      {
+        "metric": "humidity",
+        "value": 12,
+        "unit": "%",
+        "status": "low"
+      },
+      {
+        "metric": "wind_speed",
+        "value": 18.4,
+        "unit": "m/s",
+        "status": "high"
+      }
+    ],
+    "overall_status": "warning"
+  },
+  "health": {
+    "level": "elevated",
+    "metrics": [
+      {
+        "metric": "heart_rate",
+        "value": 158,
+        "unit": "bpm",
+        "status": "high"
+      },
+      {
+        "metric": "spo2",
+        "value": 96,
+        "unit": "% SpO2",
+        "status": "normal"
+      }
+    ]
+  },
+  "location": {
+    "lat": -24.74169,
+    "lon": 15.369191,
+    "heading_deg": 118.4,
+    "speed_mps": 1.2,
+    "distance_to_camp_m": 2840,
+    "on_route": true
+  },
+  "devices": {
+    "total": 7,
+    "online": 5,
+    "degraded": 1,
+    "offline": 1
+  },
+  "alerts": {
+    "active_count": 4,
+    "critical_count": 2,
+    "latest": [
+      {
+        "id": "alert-0008",
+        "severity": "warning",
+        "title": "Snake detected near the camp",
+        "triggered_at": "2026-12-03T10:13:40Z"
+      },
+      {
+        "id": "alert-0007",
+        "severity": "critical",
+        "title": "Heart rate above safe threshold",
+        "triggered_at": "2026-12-03T10:12:30Z"
+      }
+    ]
+  },
+  "camp": {
+    "water": {
+      "reserve_percent": 62,
+      "days_remaining": 5,
+      "status": "nominal"
+    },
+    "energy": {
+      "battery_percent": 74,
+      "solar_output_w": 640,
+      "status": "nominal"
+    },
+    "status": "nominal"
+  },
+  "mission": {
+    "id": "mission-01",
+    "name": "Namib traverse — leg 2",
+    "progress": 38,
+    "tasks": {
+      "open": 3,
+      "in_progress": 1,
+      "completed": 9,
+      "overdue": 1
+    },
+    "next_task": {
+      "id": "task-03",
+      "title": "Repair solar array cable",
+      "due_at": "2026-12-03T16:00:00Z"
+    }
+  },
+  "checklists": {
+    "in_progress": 1,
+    "completed": 2
+  },
+  "vigilance": {
+    "level": "elevated",
+    "last_checkin_at": "2026-12-03T09:45:00Z",
+    "minutes_since_checkin": 30,
+    "next_checkin_due_at": "2026-12-03T10:45:00Z",
+    "responsiveness": "slow"
+  },
+  "robots": {
+    "total": 2,
+    "mule": {
+      "id": "dev-robot-01",
+      "mode": "follow",
+      "battery_percent": 31,
+      "rescue_available": true
+    },
+    "patrol": {
+      "id": "dev-robot-02",
+      "mode": "perimeter_patrol",
+      "battery_percent": 72
+    }
+  },
+  "hq": {
+    "last_report_at": "2026-12-03T10:00:00Z",
+    "last_report_status": "sent",
+    "next_due_at": "2026-12-03T11:00:00Z"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "source_device_id": "dev-gps-01",
+  "position": { "lat": -24.74169, "lon": 15.369191, "altitude_m": 612.4 },
+  "accuracy_m": 4.2,
+  "heading_deg": 118.4,
+  "speed_mps": 1.2,
+  "fix": "3d",
+  "satellites": 9,
+  "distance_to_camp_m": 2840,
+  "bearing_to_camp_deg": 301,
+  "on_route": true,
+  "off_route_distance_m": 0
+}

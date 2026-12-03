@@ -1,0 +1,68 @@
+{
+  "sortie": "long",
+  "ready": false,
+  "summary": "2 blocking issues before departure.",
+  "checked_at": "2026-12-03T10:15:00Z",
+  "required_items": 7,
+  "ready_items": 5,
+  "checks": [
+    {
+      "id": "eq-radio-01",
+      "name": "Satellite phone",
+      "required": true,
+      "ok": true,
+      "battery": { "level": 82, "unit": "%" },
+      "issue": null
+    },
+    {
+      "id": "eq-beacon-01",
+      "name": "Emergency beacon",
+      "required": true,
+      "ok": false,
+      "battery": { "level": 71, "unit": "%" },
+      "issue": "Self-test failed."
+    },
+    {
+      "id": "eq-radio-02",
+      "name": "VHF handheld radio",
+      "required": true,
+      "ok": false,
+      "battery": { "level": 12, "unit": "%" },
+      "issue": "Battery below 50%."
+    },
+    {
+      "id": "eq-kit-01",
+      "name": "First aid kit",
+      "required": true,
+      "ok": true,
+      "battery": null,
+      "issue": null
+    },
+    {
+      "id": "eq-panel-01",
+      "name": "Portable solar panel",
+      "required": true,
+      "ok": true,
+      "battery": { "level": 100, "unit": "%" },
+      "issue": null
+    },
+    {
+      "id": "eq-winch-01",
+      "name": "Hand winch",
+      "required": true,
+      "ok": true,
+      "battery": null,
+      "issue": null
+    },
+    {
+      "id": "eq-cook-01",
+      "name": "Field stove",
+      "required": true,
+      "ok": true,
+      "battery": null,
+      "issue": null
+    }
+  ],
+  "blocking": ["eq-beacon-01", "eq-radio-02"],
+  "warnings": ["eq-drone-01"]
+}

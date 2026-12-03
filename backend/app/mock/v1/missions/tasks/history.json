@@ -1,0 +1,10 @@
+{
+  "task-03": [
+    { "at": "2026-12-02T18:20:00Z", "event": "created", "by": "explorer" },
+    { "at": "2026-12-03T09:45:00Z", "event": "status_changed", "from": "pending", "to": "in_progress", "by": "explorer" }
+  ],
+  "task-06": [
+    { "at": "2026-12-02T19:00:00Z", "event": "created", "by": "explorer" },
+    { "at": "2026-12-03T08:30:00Z", "event": "status_changed", "from": "pending", "to": "blocked", "by": "explorer" }
+  ]
+}

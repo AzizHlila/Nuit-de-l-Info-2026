@@ -1,0 +1,67 @@
+{
+  "from": "2026-12-03T04:15:00Z",
+  "to": "2026-12-03T10:15:00Z",
+  "interval": "1h",
+  "metrics": [
+    "air_temperature",
+    "humidity"
+  ],
+  "units": {
+    "air_temperature": "°C",
+    "humidity": "%"
+  },
+  "items": [
+    {
+      "timestamp": "2026-12-03T04:15:00Z",
+      "values": {
+        "air_temperature": 28.4,
+        "humidity": 24
+      }
+    },
+    {
+      "timestamp": "2026-12-03T05:15:00Z",
+      "values": {
+        "air_temperature": 29.9,
+        "humidity": 22
+      }
+    },
+    {
+      "timestamp": "2026-12-03T06:15:00Z",
+      "values": {
+        "air_temperature": 31.8,
+        "humidity": 20
+      }
+    },
+    {
+      "timestamp": "2026-12-03T07:15:00Z",
+      "values": {
+        "air_temperature": 34.2,
+        "humidity": 18
+      }
+    },
+    {
+      "timestamp": "2026-12-03T08:15:00Z",
+      "values": {
+        "air_temperature": 36.9,
+        "humidity": 16
+      }
+    },
+    {
+      "timestamp": "2026-12-03T09:15:00Z",
+      "values": {
+        "air_temperature": 36.1,
+        "humidity": 16
+      }
+    },
+    {
+      "timestamp": "2026-12-03T10:15:00Z",
+      "values": {
+        "air_temperature": 41.5,
+        "humidity": 12
+      }
+    }
+  ],
+  "total": 7,
+  "limit": 50,
+  "offset": 0
+}

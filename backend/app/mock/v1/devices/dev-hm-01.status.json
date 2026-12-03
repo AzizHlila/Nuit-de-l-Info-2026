@@ -1,0 +1,10 @@
+{
+  "device_id": "dev-hm-01",
+  "status": "online",
+  "connection": "connected",
+  "battery": { "level": 64, "unit": "%", "charging": false },
+  "signal_strength_dbm": -61,
+  "uptime_seconds": 268380,
+  "last_seen": "2026-12-03T10:15:00Z",
+  "issues": []
+}

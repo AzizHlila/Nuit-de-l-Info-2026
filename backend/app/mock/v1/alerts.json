@@ -1,0 +1,214 @@
+{
+  "items": [
+    {
+      "id": "alert-0008",
+      "category": "wildlife",
+      "severity": "warning",
+      "status": "active",
+      "title": "Snake detected near the camp",
+      "message": "Perimeter patrol detected a snake 42 m from the shelter, moving north.",
+      "source": {
+        "type": "robot",
+        "id": "dev-robot-02",
+        "name": "Perimeter patrol CH2019"
+      },
+      "triggered_at": "2026-12-03T10:13:40Z",
+      "acknowledged": {
+        "at": null,
+        "by": null,
+        "note": null
+      },
+      "resolved_at": null,
+      "data": {
+        "species": "snake",
+        "distance_m": 42,
+        "bearing_deg": 12
+      },
+      "position": {
+        "lat": -24.727012,
+        "lon": 15.342391,
+        "accuracy_m": 6.0,
+        "description": "42 m north of the shelter"
+      }
+    },
+    {
+      "id": "alert-0007",
+      "category": "health",
+      "severity": "critical",
+      "status": "active",
+      "title": "Heart rate above safe threshold",
+      "message": "Heart rate has stayed above 158 bpm for 4 minutes.",
+      "source": {
+        "type": "device",
+        "id": "dev-hm-01",
+        "name": "Health Monitor"
+      },
+      "triggered_at": "2026-12-03T10:12:30Z",
+      "acknowledged": {
+        "at": null,
+        "by": null,
+        "note": null
+      },
+      "resolved_at": null,
+      "data": {
+        "heart_rate": 158,
+        "unit": "bpm"
+      },
+      "position": {
+        "lat": -24.73879,
+        "lon": 15.364091,
+        "accuracy_m": 4.5,
+        "description": "dune shoulder, explorer position"
+      }
+    },
+    {
+      "id": "alert-0006",
+      "category": "environment",
+      "severity": "warning",
+      "status": "acknowledged",
+      "title": "Strong crosswind",
+      "message": "Wind gust above 22 m/s on the northern ridge.",
+      "source": {
+        "type": "device",
+        "id": "dev-ws-01",
+        "name": "Camp Weather Station"
+      },
+      "triggered_at": "2026-12-03T08:40:00Z",
+      "acknowledged": {
+        "at": "2026-12-03T08:44:12Z",
+        "by": "explorer",
+        "note": "Noted, secured the tarp."
+      },
+      "resolved_at": null,
+      "data": {
+        "wind_gust": 22.6,
+        "unit": "m/s"
+      },
+      "position": {
+        "lat": -24.74209,
+        "lon": 15.368191,
+        "accuracy_m": 8.0,
+        "description": "ridge waypoint"
+      }
+    },
+    {
+      "id": "alert-0005",
+      "category": "camp",
+      "severity": "info",
+      "status": "active",
+      "title": "Water tank below 65%",
+      "message": "Main tank reserve dropped below 65% of capacity.",
+      "source": {
+        "type": "device",
+        "id": "dev-camp-01",
+        "name": "Water Management Unit"
+      },
+      "triggered_at": "2026-12-03T07:55:00Z",
+      "acknowledged": {
+        "at": null,
+        "by": null,
+        "note": null
+      },
+      "resolved_at": null,
+      "data": {
+        "reserve_percent": 62
+      },
+      "position": {
+        "lat": -24.72739,
+        "lon": 15.342391,
+        "accuracy_m": 1.0,
+        "description": "camp_center"
+      }
+    },
+    {
+      "id": "alert-0004",
+      "category": "device",
+      "severity": "critical",
+      "status": "active",
+      "title": "Power unit offline",
+      "message": "No telemetry from the power management unit for 4 hours.",
+      "source": {
+        "type": "device",
+        "id": "dev-camp-02",
+        "name": "Power Management Unit"
+      },
+      "triggered_at": "2026-12-03T06:10:00Z",
+      "acknowledged": {
+        "at": null,
+        "by": null,
+        "note": null
+      },
+      "resolved_at": null,
+      "data": {
+        "last_seen": "2026-12-03T06:02:11Z"
+      },
+      "position": {
+        "lat": -24.7271,
+        "lon": 15.3426,
+        "accuracy_m": 1.0,
+        "description": "north_rack"
+      }
+    },
+    {
+      "id": "alert-0003",
+      "category": "environment",
+      "severity": "warning",
+      "status": "resolved",
+      "title": "UV index critical",
+      "message": "UV index above 11 between 10:00 and 11:00 UTC.",
+      "source": {
+        "type": "device",
+        "id": "dev-ws-01",
+        "name": "Camp Weather Station"
+      },
+      "triggered_at": "2026-12-03T05:50:00Z",
+      "acknowledged": {
+        "at": "2026-12-03T05:52:00Z",
+        "by": "explorer",
+        "note": "Stayed in the shelter."
+      },
+      "resolved_at": "2026-12-03T06:40:00Z",
+      "data": {
+        "uv_index": 11
+      },
+      "position": {
+        "lat": -24.73369,
+        "lon": 15.355191,
+        "accuracy_m": 5.0,
+        "description": "dry riverbed, explorer position"
+      }
+    },
+    {
+      "id": "alert-0002",
+      "category": "location",
+      "severity": "info",
+      "status": "resolved",
+      "title": "Brief GPS signal loss",
+      "message": "GPS fix lost for 40 seconds near the dune shoulder.",
+      "source": {
+        "type": "device",
+        "id": "dev-gps-01",
+        "name": "Trail GPS Tracker"
+      },
+      "triggered_at": "2026-12-03T04:22:00Z",
+      "acknowledged": {
+        "at": null,
+        "by": null,
+        "note": null
+      },
+      "resolved_at": "2026-12-03T04:23:10Z",
+      "data": {
+        "duration_s": 40
+      },
+      "position": {
+        "lat": -24.73879,
+        "lon": 15.364091,
+        "accuracy_m": 30.0,
+        "description": "dune shoulder"
+      }
+    }
+  ],
+  "total": 7,
+  "limit": 50,
+  "offset": 0
+}

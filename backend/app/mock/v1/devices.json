@@ -1,0 +1,249 @@
+{
+  "items": [
+    {
+      "id": "dev-ws-01",
+      "name": "Camp Weather Station",
+      "type": "weather_station",
+      "model": "MockStation v1",
+      "location": {
+        "lat": -24.74169,
+        "lon": 15.369191,
+        "description": "camp_center"
+      },
+      "status": "online",
+      "battery": {
+        "level": 87,
+        "unit": "%",
+        "charging": false
+      },
+      "connection": "connected",
+      "firmware": "1.4.2-mock",
+      "last_seen": "2026-12-03T10:14:52Z",
+      "registered_at": "2026-11-28T09:00:00Z",
+      "capabilities": [
+        "measure_temperature",
+        "measure_humidity",
+        "measure_wind",
+        "measure_pressure",
+        "measure_radiation"
+      ],
+      "metrics": [
+        "air_temperature",
+        "feels_like",
+        "humidity",
+        "pressure",
+        "wind_speed",
+        "wind_gust",
+        "wind_direction",
+        "uv_index",
+        "dust_concentration",
+        "solar_irradiance"
+      ],
+      "notes": "Mast 2.5 m above ground, north of the shelter."
+    },
+    {
+      "id": "dev-hm-01",
+      "name": "Explorer Health Monitor",
+      "type": "health_monitor",
+      "model": "MockBand v2",
+      "location": {
+        "lat": -24.74169,
+        "lon": 15.369191,
+        "description": "worn_by_explorer"
+      },
+      "status": "online",
+      "battery": {
+        "level": 64,
+        "unit": "%",
+        "charging": false
+      },
+      "connection": "connected",
+      "firmware": "2.0.1-mock",
+      "last_seen": "2026-12-03T10:15:00Z",
+      "registered_at": "2026-11-28T09:05:00Z",
+      "capabilities": [
+        "measure_heart_rate",
+        "measure_spo2",
+        "measure_temperature",
+        "measure_activity"
+      ],
+      "metrics": [
+        "heart_rate",
+        "spo2",
+        "body_temperature",
+        "respiration_rate",
+        "hrv",
+        "hydration",
+        "fatigue_index"
+      ],
+      "notes": "Wrist strap, 1 Hz sampling."
+    },
+    {
+      "id": "dev-gps-01",
+      "name": "Trail GPS Tracker",
+      "type": "gps_tracker",
+      "model": "MockTrail v1",
+      "location": {
+        "lat": -24.74209,
+        "lon": 15.368191,
+        "description": "worn_by_explorer"
+      },
+      "status": "online",
+      "battery": {
+        "level": 58,
+        "unit": "%",
+        "charging": false
+      },
+      "connection": "connected",
+      "firmware": "1.1.7-mock",
+      "last_seen": "2026-12-03T10:15:00Z",
+      "registered_at": "2026-11-28T09:06:00Z",
+      "capabilities": [
+        "positioning",
+        "tracking",
+        "sos_button"
+      ],
+      "metrics": [
+        "lat",
+        "lon",
+        "altitude_m",
+        "speed_mps",
+        "heading_deg",
+        "satellites"
+      ],
+      "notes": "External antenna on the backpack."
+    },
+    {
+      "id": "dev-robot-01",
+      "name": "Assistant Robot Atlas",
+      "type": "assistant_robot",
+      "model": "MockRover v1",
+      "location": {
+        "lat": -24.74199,
+        "lon": 15.368591,
+        "description": "yard"
+      },
+      "status": "degraded",
+      "battery": {
+        "level": 31,
+        "unit": "%",
+        "charging": true
+      },
+      "connection": "weak",
+      "firmware": "0.9.0-mock",
+      "last_seen": "2026-12-03T10:14:47Z",
+      "registered_at": "2026-11-28T09:10:00Z",
+      "capabilities": [
+        "navigation",
+        "cargo_transport",
+        "camera"
+      ],
+      "metrics": [
+        "battery_level",
+        "position",
+        "heading",
+        "cargo_weight"
+      ],
+      "notes": "Left wheel motor running hot. Auto-return to camp or helipad available."
+    },
+    {
+      "id": "dev-camp-01",
+      "name": "Water Management Unit",
+      "type": "camp_system",
+      "model": "MockAqua v1",
+      "location": {
+        "lat": -24.72739,
+        "lon": 15.342391,
+        "description": "camp_center"
+      },
+      "status": "online",
+      "battery": {
+        "level": 100,
+        "unit": "%",
+        "charging": true
+      },
+      "connection": "connected",
+      "firmware": "1.2.0-mock",
+      "last_seen": "2026-12-03T10:14:58Z",
+      "registered_at": "2026-11-28T09:15:00Z",
+      "capabilities": [
+        "tank_level",
+        "flow_meter",
+        "water_quality"
+      ],
+      "metrics": [
+        "tank_level",
+        "flow_rate",
+        "tds"
+      ],
+      "notes": "Feeds the shelter and the field kitchen."
+    },
+    {
+      "id": "dev-camp-02",
+      "name": "Power Management Unit",
+      "type": "camp_system",
+      "model": "MockVolt v1",
+      "location": {
+        "lat": -24.72699,
+        "lon": 15.342891,
+        "description": "north_rack"
+      },
+      "status": "offline",
+      "battery": {
+        "level": 0,
+        "unit": "%",
+        "charging": false
+      },
+      "connection": "disconnected",
+      "firmware": "1.0.4-mock",
+      "last_seen": "2026-12-03T06:02:11Z",
+      "registered_at": "2026-11-28T09:16:00Z",
+      "capabilities": [
+        "battery_monitoring",
+        "solar_mppt",
+        "load_switching"
+      ],
+      "metrics": [
+        "battery_level",
+        "solar_output",
+        "load_power"
+      ],
+      "notes": "No telemetry since 06:02Z. Suspected damaged MC4 connector on array B."
+    },
+    {
+      "id": "dev-robot-02",
+      "name": "Perimeter patrol CH2019",
+      "type": "assistant_robot",
+      "model": "MockPatrol v1",
+      "location": {
+        "lat": -24.72799,
+        "lon": 15.342991,
+        "description": "perimeter"
+      },
+      "status": "online",
+      "battery": {
+        "level": 72,
+        "unit": "%",
+        "charging": false
+      },
+      "connection": "connected",
+      "firmware": "1.2.3-mock",
+      "last_seen": "2026-12-03T10:15:00Z",
+      "registered_at": "2026-11-28T09:12:00Z",
+      "capabilities": [
+        "perimeter_patrol",
+        "wildlife_detection",
+        "night_vision"
+      ],
+      "metrics": [
+        "position",
+        "battery_level",
+        "detections"
+      ],
+      "notes": "Patrol radius 400 m around the camp."
+    }
+  ],
+  "total": 7,
+  "limit": 50,
+  "offset": 0
+}

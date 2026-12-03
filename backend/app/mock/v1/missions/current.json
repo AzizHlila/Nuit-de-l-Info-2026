@@ -1,0 +1,16 @@
+{
+  "id": "mission-01",
+  "name": "Namib traverse — leg 2",
+  "description": "Cross the dune field and reach the ridge waypoint.",
+  "status": "active",
+  "started_at": "2026-12-03T06:00:00Z",
+  "ends_at": "2026-12-03T18:00:00Z",
+  "progress": 38,
+  "explorer": { "id": "exp-01", "name": "Explorer" },
+  "route_id": "route-01",
+  "tasks": { "total": 13, "open": 3, "in_progress": 1, "completed": 9, "overdue": 1 },
+  "objectives": [
+    { "id": "obj-1", "title": "Reach ridge waypoint", "completed": false },
+    { "id": "obj-2", "title": "Keep water consumption under 30 L", "completed": true }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-03T10:15:00Z",
+  "location": { "lat": -24.74169, "lon": 15.369191, "description": "camp_center" },
+  "source_device_id": "dev-ws-01",
+  "condition": "sunny_dusty",
+  "summary": "Hot and dry, strong crosswind",
+  "overall_status": "warning",
+  "measurements": [
+    { "metric": "air_temperature", "value": 41.5, "unit": "°C", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "feels_like", "value": 44.2, "unit": "°C", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "humidity", "value": 12, "unit": "%", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "low" },
+    { "metric": "pressure", "value": 1009.3, "unit": "hPa", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "normal" },
+    { "metric": "wind_speed", "value": 18.4, "unit": "m/s", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "wind_gust", "value": 24.1, "unit": "m/s", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "wind_direction", "value": 205, "unit": "deg", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "normal" },
+    { "metric": "uv_index", "value": 11, "unit": "index", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "critical_high" },
+    { "metric": "dust_concentration", "value": 180, "unit": "µg/m³", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "high" },
+    { "metric": "solar_irradiance", "value": 940, "unit": "W/m²", "timestamp": "2026-12-03T10:15:00Z", "quality": "ok", "status": "normal" }
+  ]
+}
