@@ -188,6 +188,8 @@ class SimulationEngine:
         self.gps.advance(dt)
         self.mule.follow(self.gps.lat, self.gps.lon, dt)
         self.patrol.patrol(dt)
+        # The camp reads the storm to cut solar output, so keep the two in sync.
+        self.camp.storm_intensity = self.weather.storm_intensity
         self.camp.tick(now, dt, env_values["wind_speed"])
         self.weather.advance_storm(dt)
 
@@ -279,6 +281,15 @@ class SimulationEngine:
         minutes_since = max(0, int((now - parse_iso(last_checkin)).total_seconds() // 60))
         interval = payload.get("checkin_interval_minutes", 60)
 
+        # Movement is what a stuck explorer stops producing, so only refresh the
+        # clock while the GPS is actually advancing. Otherwise the UI would always
+        # report "last movement: just now" and inactivity could never be shown.
+        moving = not self.gps.stuck
+        last_movement = payload.get("last_movement_at") or to_iso(now)
+        minutes_since_movement = max(
+            0, int((now - parse_iso(last_movement)).total_seconds() // 60)
+        ) if not moving else 0
+
         if self.health.distress or minutes_since > interval:
             level = "critical"
         elif minutes_since > interval * 0.6 or health_values["hydration"] < 65:
@@ -292,8 +303,8 @@ class SimulationEngine:
                 "level": level,
                 "consciousness_confirmed": level != "critical",
                 "minutes_since_checkin": minutes_since,
-                "last_movement_at": to_iso(now),
-                "minutes_since_movement": 0,
+                "last_movement_at": to_iso(now) if moving else last_movement,
+                "minutes_since_movement": minutes_since_movement,
                 "response_time_ms": int(2500 + 2500 * min(minutes_since / max(interval, 1), 2)),
                 "responsiveness": (
                     "no_response"
@@ -607,35 +618,45 @@ class SimulationEngine:
         self._advance_tracked_wildlife(env_values)
 
         if self.scenario.wildlife_probability and random.random() < self.scenario.wildlife_probability:
-            sighting = self.patrol.maybe_detect(1.0)
-            if sighting:
-                self._wildlife_tracks[f"wildlife:{sighting['species']}"] = {
-                    "lat": sighting["lat"],
-                    "lon": sighting["lon"],
-                    "bearing_deg": float(sighting["bearing_deg"]),
-                    "speed_mps": round(random.uniform(0.4, 1.6), 2),
-                }
-                self.raise_alert(
-                    rule=f"wildlife:{sighting['species']}",
-                    category="wildlife",
-                    severity="warning",
-                    title=f"{sighting['species'].capitalize()} detected near the camp",
-                    message=(
-                        f"Perimeter patrol detected a {sighting['species']} "
-                        f"{sighting['distance_m']} m away, bearing {sighting['bearing_deg']}°."
-                    ),
-                    position={
-                        "lat": sighting["lat"],
-                        "lon": sighting["lon"],
-                        "accuracy_m": 6.0,
-                        "description": "patrol detection",
-                    },
-                    data={
-                        "species": sighting["species"],
-                        "distance_m": sighting["distance_m"],
-                        "bearing_deg": sighting["bearing_deg"],
-                    },
-                )
+            self.force_wildlife()
+
+    def force_wildlife(self, species: str | None = None) -> str | None:
+        """Raise a wildlife alert and start tracking the animal.
+
+        Called by the random patrol detection and by the snake-detection scenario,
+        which needs the sighting to happen as soon as it is switched on.
+        """
+        sighting = self.patrol.maybe_detect(1.0, species=species)
+        if not sighting:
+            return None
+        name = sighting["species"]
+        self._wildlife_tracks[f"wildlife:{name}"] = {
+            "lat": sighting["lat"],
+            "lon": sighting["lon"],
+            "bearing_deg": float(sighting["bearing_deg"]),
+            "speed_mps": round(random.uniform(0.4, 1.6), 2),
+        }
+        return self.raise_alert(
+            rule=f"wildlife:{name}",
+            category="wildlife",
+            severity="warning",
+            title=f"{name.capitalize()} detected near the camp",
+            message=(
+                f"Perimeter patrol detected a {name} "
+                f"{sighting['distance_m']} m away, bearing {sighting['bearing_deg']}°."
+            ),
+            position={
+                "lat": sighting["lat"],
+                "lon": sighting["lon"],
+                "accuracy_m": 6.0,
+                "description": "patrol detection",
+            },
+            data={
+                "species": name,
+                "distance_m": sighting["distance_m"],
+                "bearing_deg": sighting["bearing_deg"],
+            },
+        )
 
     # ------------------------------------------------------------ HQ
 

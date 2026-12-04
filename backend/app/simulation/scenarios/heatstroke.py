@@ -40,17 +40,17 @@ class HeatstrokeScenario:
             category="system",
         )
         engine.raise_alert(
+            rule="scenario:heatstroke",
             category="health",
             severity="critical",
             title="Heat stroke risk",
             message="Ambient heat is extreme and the explorer's vitals are in the critical range.",
             position=engine.explorer_position(),
             data={"air_temperature": None, "body_temperature": None},
-            key="heatstroke:critical",
         )
         engine.report_to_hq("Heat stroke risk. Explorer asked to stop and hydrate.")
 
     def on_exit(self, engine) -> None:
         engine.health.activity = "walking"
         engine.health.distress = False
-        engine.resolve_alert("heatstroke:critical")
+        engine.resolve_alert("scenario:heatstroke")

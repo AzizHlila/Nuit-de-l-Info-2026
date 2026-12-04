@@ -15,12 +15,15 @@ included here — use ``/location/history`` and ``/robots/{id}/position`` for th
 
 from __future__ import annotations
 
+
+from datetime import timedelta
 from typing import Any
 
 from fastapi import APIRouter, Query
 
 from app.services import params
 from app.services.store import store
+from app.services.timeutil import utcnow
 from app.simulation import geo
 
 router = APIRouter(prefix="/map", tags=["map"])
@@ -165,6 +168,8 @@ def get_map() -> Any:
     alerts.sort(key=lambda item: item["triggered_at"], reverse=True)
 
     min_lat, min_lon, max_lat, max_lon = geo.segment_bounds()
+    equipment = _equipment_pins()
+    contacts = _contact_pins()
     return {
         "center": settings.get("center")
         or {"lat": geo.CAMP[0], "lon": geo.CAMP[1], "zoom": 13},
@@ -178,7 +183,18 @@ def get_map() -> Any:
         "tiles": settings.get("tiles")
         or {"provider": "osm", "attribution": "© OpenStreetMap contributors"},
         "layers": settings.get("layers")
-        or ["habitat", "infrastructure", "robots", "explorer", "route", "alerts"],
+        or [
+            "habitat",
+            "infrastructure",
+            "robots",
+            "explorer",
+            "route",
+            "alerts",
+            "storm",
+            "equipment",
+            "contacts",
+            "rings",
+        ],
         "counts": {
             "habitat": sum(1 for pin in pins if pin["kind"] == "habitat"),
             "infrastructure": sum(1 for pin in pins if pin["kind"] == "infrastructure"),
@@ -188,6 +204,8 @@ def get_map() -> Any:
             "waypoints": len(waypoints),
             "alerts": len(alerts),
             "moving_alerts": sum(1 for alert in alerts if alert["moving"]),
+            "equipment": len(equipment),
+            "contacts": len(contacts),
         },
         "habitat": [pin for pin in pins if pin["kind"] == "habitat"],
         "infrastructure": [pin for pin in pins if pin["kind"] == "infrastructure"],
@@ -201,12 +219,175 @@ def get_map() -> Any:
             "progress_percent": route.get("progress_percent"),
             "completed_distance_m": route.get("completed_distance_m"),
             "total_distance_m": route.get("total_distance_m"),
+            "current_leg_index": route.get("current_leg_index"),
             "polyline": [list(point) for point in geo.polyline()],
             "waypoints": waypoints,
+            # The legs carry the per-leg status (completed / active / planned), so
+            # the map can colour the polyline by real progress instead of drawing
+            # one dashed line. Each leg's polyline is its start and its waypoints.
+            "legs": _route_legs(route),
         },
         "alerts": alerts,
+        # Everything below is live weather/asset/logistics context for the layers
+        # that are not point-of-interest pins.
+        "camp": _camp_pin(),
+        "storm": _storm_payload(),
+        "equipment": equipment,
+        "contacts": contacts,
+        "rings": _distance_rings(),
+        # Where the robots have actually been, so the map can show the mule's
+        # follow path and the patrol's circuit instead of a single live dot.
+        "robot_trails": _robot_trails(),
         "generated_at": explorer["timestamp"],
     }
+
+
+def _robot_trails() -> list[dict[str, Any]]:
+    """The last hour of each robot's position samples, as [[lat, lon], ...] trails."""
+    now = utcnow()
+    trails = []
+    for robot in store.get("robots")["items"]:
+        samples = store.read_samples(
+            "robot_location",
+            start=now - timedelta(hours=1),
+            end=now,
+            subject=robot["id"],
+            limit=60,
+        )
+        points = [
+            [sample["values"]["lat"], sample["values"]["lon"]]
+            for sample in samples
+            if "lat" in sample["values"] and "lon" in sample["values"]
+        ]
+        trails.append({"id": robot["id"], "role": robot.get("role"), "points": points})
+    return trails
+
+
+def _route_legs(route: dict[str, Any]) -> list[dict[str, Any]]:
+    """Flatten the route legs into drawable polylines, keeping their status.
+
+    A leg runs from the previous leg's last waypoint (or camp) to its own. The
+    geometry is the stored waypoint list, which is what the engine interpolates
+    along, so the coloured legs line up exactly with the GPS track.
+    """
+    legs = sorted(route.get("legs", []), key=lambda leg: leg.get("index", 0))
+    if not legs:
+        return []
+
+    drawn = []
+    start = [geo.CAMP[1], geo.CAMP[0]]
+    for leg in legs:
+        points = [start]
+        for waypoint in leg.get("waypoints", []):
+            points.append([waypoint["lon"], waypoint["lat"]])
+        drawn.append(
+            {
+                "index": leg.get("index"),
+                "name": leg.get("name"),
+                "status": leg.get("status"),
+                "polyline": points,
+            }
+        )
+        start = points[-1]
+    return drawn
+
+
+def _camp_pin() -> dict[str, Any]:
+    """The camp itself: the reference point every distance on the map is from."""
+    return {
+        "name": "Camp Alpha",
+        "lat": geo.CAMP[0],
+        "lon": geo.CAMP[1],
+        "radius_m": 60,
+        "description": "Base camp reference point",
+    }
+
+
+def _storm_payload() -> dict[str, Any] | None:
+    """The storm cell from the weather simulator, if the engine has written one."""
+    environment = store.get("environment/current") or {}
+    storm = environment.get("storm")
+    return storm or None
+
+
+def _equipment_pins() -> list[dict[str, Any]]:
+    """Camp equipment that has a place on the map.
+
+    `/camp/equipment` does not carry coordinates (gear is stored by assignment,
+    not by position), so each item is pinned to the node it belongs to: the
+    explorer's kit rides with the explorer, camp kit sits on the camp. That keeps
+    the pins honest instead of inventing coordinates for a stove.
+    """
+    equipment = store.get("camp/equipment") or {"items": []}
+    location = store.get("location/current") or {}
+    explorer_position = location.get("position") or {}
+
+    items = []
+    for item in equipment["items"]:
+        assigned = item.get("assigned_to")
+        if assigned == "explorer" and explorer_position:
+            lat, lon = explorer_position["lat"], explorer_position["lon"]
+            anchor = "explorer"
+        else:
+            lat, lon = geo.CAMP[0], geo.CAMP[1]
+            anchor = "camp"
+
+        items.append(
+            _pin(
+                id=item["id"],
+                name=item["name"],
+                kind="equipment",
+                lat=lat,
+                lon=lon,
+                category=item.get("category"),
+                status=item.get("status"),
+                assigned_to=assigned,
+                anchor=anchor,
+                battery_percent=(item.get("battery") or {}).get("level"),
+                quantity=item.get("quantity"),
+                last_checked=item.get("last_checked"),
+            )
+        )
+    return items
+
+
+def _contact_pins() -> list[dict[str, Any]]:
+    """Radio/satellite contacts with a position, plus their distance from camp.
+
+    HQ and the medevac helicopter are far outside the map viewport; the frontend
+    draws them as edge indicators, so the distance and bearing are what matter.
+    """
+    contacts = store.get("contacts") or {"items": []}
+    pins = []
+    for contact in contacts["items"]:
+        position = contact.get("position") or {}
+        lat, lon = position.get("lat"), position.get("lon")
+        if lat is None or lon is None:
+            continue
+        pins.append(
+            _pin(
+                id=contact["id"],
+                name=contact["name"],
+                kind="contact",
+                lat=lat,
+                lon=lon,
+                role=contact.get("role"),
+                organisation=contact.get("organisation"),
+                channel=contact.get("channel"),
+                frequency=contact.get("frequency"),
+                status=contact.get("status"),
+                description=position.get("description"),
+                last_contact_at=contact.get("last_contact_at"),
+                altitude_m=position.get("altitude_m"),
+                distance_to_camp_m=geo.distance_to_camp(lat, lon),
+            )
+        )
+    return pins
+
+
+def _distance_rings() -> list[dict[str, Any]]:
+    """Concentric distance rings around camp, so the map doubles as a range finder."""
+    return [{"radius_m": radius} for radius in (500, 1000, 2000, 5000)]
 
 
 @router.get("/contacts", summary="Radio and satellite contacts")

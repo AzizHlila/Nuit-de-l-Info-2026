@@ -114,11 +114,16 @@ class PatrolSimulator:
         )
         self.battery = _clamp(self.battery - 0.01 * elapsed_s, 0, 100)
 
-    def maybe_detect(self, threshold: float) -> dict | None:
-        """Return a sighting when the scenario asks for one."""
+    def maybe_detect(self, threshold: float, species: str | None = None) -> dict | None:
+        """Return a sighting when the scenario asks for one.
+
+        ``species`` forces a particular animal (the snake-detection scenario);
+        otherwise the usual desert mix is drawn.
+        """
         if threshold <= 0 or random.random() > threshold:
             return None
-        species = random.choice(("snake", "snake", "scorpion", "jackal"))
+        if species is None:
+            species = random.choice(("snake", "snake", "scorpion", "jackal"))
         distance = round(random.uniform(20, 120))
         self.sightings += 1
         self.last_sighting = {

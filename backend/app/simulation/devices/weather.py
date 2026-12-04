@@ -11,10 +11,10 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.services.series import STREAMS
-from app.services.timeutil import to_iso
+from app.services.timeutil import to_iso, utcnow
 
 PEAK_HOUR = 14  # local solar noon, roughly
 
@@ -140,6 +140,38 @@ class WeatherSimulator:
             "distance_to_camp_m": geo.distance_to_camp(self.storm_lat, self.storm_lon),
         }
 
+    def storm_payload(self) -> dict:
+        """The cell as the map needs it: where it is, where it is going, when it lands.
+
+        Only the wind/dust alerts knew about the cell before, so it appeared and
+        vanished with the alert. Exposing it on /environment/current means the map
+        can draw it permanently and show an ETA, which is the part an operator
+        actually plans around.
+        """
+        from app.simulation import geo
+
+        position = self.storm_position()
+        distance = position["distance_to_camp_m"]
+        # The cell travels *downwind*: wind_direction is where the wind blows from.
+        travel_bearing = (self.wind_direction + 180) % 360
+        eta = None
+        if self.storm_intensity > 0 and self.storm_speed_mps > 0:
+            eta = to_iso(
+                utcnow() + timedelta(seconds=max(0, distance - self.storm_radius_m) / self.storm_speed_mps)
+            )
+
+        return {
+            **position,
+            "active": self.storm_intensity > 0,
+            "intensity": round(self.storm_intensity, 2),
+            "radius_m": round(self.storm_radius_m),
+            "heading_deg": round(travel_bearing, 1),
+            "speed_mps": round(self.storm_speed_mps, 1),
+            "wind_from_deg": round(self.wind_direction, 1),
+            "eta_camp": eta,
+            "overhead": self.storm_overhead,
+        }
+
     @property
     def storm_overhead(self) -> bool:
         from app.simulation import geo
@@ -192,6 +224,8 @@ class WeatherSimulator:
 
     def current_payload(self, now: datetime, values: dict[str, float]) -> dict:
         """Rebuilt every tick, same shape as GET /environment/current."""
+        from app.simulation import geo
+
         stamp = to_iso(now)
         statuses = {metric: metric_status(metric, value) for metric, value in values.items()}
         if values["wind_gust"] >= 32 or values["uv_index"] >= 11:
@@ -203,11 +237,14 @@ class WeatherSimulator:
 
         return {
             "timestamp": stamp,
-            "location": {"lat": -24.4798, "lon": 15.2281, "description": "camp_center"},
+            "location": {"lat": geo.CAMP[0], "lon": geo.CAMP[1], "description": "camp_center"},
             "source_device_id": "dev-ws-01",
             "condition": self.condition,
             "summary": self._summary(values),
             "overall_status": overall,
+            # The storm cell's position, heading and ETA — drawn as a moving shape
+            # on the map rather than waiting for the wind alert to fire.
+            "storm": self.storm_payload(),
             "measurements": [
                 {
                     "metric": metric,

@@ -38,15 +38,15 @@ class StormScenario:
             category="system",
         )
         engine.raise_alert(
+            rule="scenario:storm",
             category="environment",
             severity="critical",
             title="Dust storm incoming",
             message="Wind gusts forecast above 30 m/s. Seek shelter immediately.",
-            position=engine.explorer_position(),
+            position=engine.weather.storm_position(),
             data={"wind_gust": None, "unit": "m/s"},
-            key="storm:critical",
         )
         engine.report_to_hq("Dust storm. Explorer sheltering in place.")
 
     def on_exit(self, engine) -> None:
-        engine.resolve_alert("storm:critical")
+        engine.resolve_alert("scenario:storm")
