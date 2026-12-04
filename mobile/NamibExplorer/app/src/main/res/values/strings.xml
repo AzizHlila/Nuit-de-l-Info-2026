@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NAMIB EXPLORER</string>
+    <string name="mission_name">SEUL DANS LE NAMIB</string>
+    <string name="simulated_data">SIMULATED DATA</string>
+    <string name="star_command">STAR COMMAND</string>
+    <string name="protocols">PROTOCOLS</string>
+    <string name="simulation">SIMULATION</string>
+    <string name="expedition">EXPEDITION</string>
+</resources>

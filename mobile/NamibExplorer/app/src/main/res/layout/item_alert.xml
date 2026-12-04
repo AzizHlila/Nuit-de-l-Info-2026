@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" app:cardBackgroundColor="@color/navy_800" app:strokeColor="@color/line" app:strokeWidth="1dp" app:cardCornerRadius="4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/alertSeverity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WATCH" android:textStyle="bold" android:textSize="11sp" android:fontFamily="monospace" />
+            <TextView android:id="@+id/alertSource" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="8dp" android:text="SOURCE" android:textColor="@color/slate_300" android:textSize="11sp" android:fontFamily="monospace" />
+            <TextView android:id="@+id/alertTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14:00 UTC" android:textColor="@color/slate_400" android:textSize="10sp" android:fontFamily="monospace" />
+        </LinearLayout>
+        <TextView android:id="@+id/alertMessage" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Alert message" android:textColor="@color/white" android:textSize="13sp" android:lineSpacingExtra="2dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/alertAcknowledge" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="end" android:layout_marginTop="4dp" android:minHeight="36dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="ACK" android:textSize="10sp" android:textColor="@color/amber_400" android:backgroundTint="@color/navy_700" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
