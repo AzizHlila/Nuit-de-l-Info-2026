@@ -16,4 +16,55 @@
     <style name="ThemeOverlay.NamibExplorer.Dialog" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="colorPrimary">@color/amber_500</item>
     </style>
+
+    <!--
+      Tactical button. A MaterialButton paints its own background from
+      `backgroundTint` and ignores `android:background`, so the old bg_button
+      drawable never applied and every button kept the theme default fill of
+      colorPrimary (amber) — amber label on an amber button, which is what made the
+      rover and scenario rows unreadable. The fill is now navy with a coloured
+      outline, so the amber/red/green labels each get real contrast.
+    -->
+    <style name="Widget.Namib.Button" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textSize">10sp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/amber_400</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="backgroundTint">@color/navy_700</item>
+        <item name="strokeColor">@color/amber_500</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">4dp</item>
+    </style>
+
+    <!-- Bottom-navigation label: 9sp monospace. The default 12sp label inside a
+         fixed 72dp bar is what pushed the text into the icon. -->
+    <style name="TextAppearance.Namib.NavLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">9sp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+    <!-- One legend entry: swatch on the left, explanation on the right. Each row
+         supplies its own swatch via android:drawableStart, so the shapes live in
+         drawables/ and the legend cannot drift from the pins it explains.
+         parent="" is required: a dotted style name would otherwise imply a parent
+         style called "Namib", which does not exist. -->
+    <style name="Namib.LegendRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/slate_300</item>
+        <item name="android:textSize">11sp</item>
+    </style>
 </resources>

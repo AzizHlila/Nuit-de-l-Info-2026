@@ -10,8 +10,13 @@ class MainViewModel(private val repository: MissionRepository) : ViewModel() {
 
     fun simulate(event: SimulationEvent) = repository.simulate(event)
     fun toggleChecklist(item: ChecklistItem) = repository.toggleChecklist(item)
-    fun acknowledgeAlert(id: Long) = repository.acknowledgeAlert(id)
+    fun acknowledgeAlert(id: String) = repository.acknowledgeAlert(id)
     fun toggleMapLayer(layer: String) = repository.toggleMapLayer(layer)
     fun checkIn() = repository.checkIn()
     fun roverCommand(command: String) = repository.setRoverCommand(command)
+    fun dismissError() = repository.dismissError()
+
+    /** Polling follows the UI lifecycle, so a backgrounded app stops hitting the API. */
+    fun startPolling() = repository.start()
+    fun stopPolling() = repository.stop()
 }

@@ -7,12 +7,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.namib.explorer.data.models.FeedMode
 import com.namib.explorer.databinding.ActivityMainBinding
-import kotlinx.coroutines.launch
 import com.namib.explorer.ui.expedition.ExpeditionFragment
 import com.namib.explorer.ui.protocols.ProtocolsFragment
 import com.namib.explorer.ui.simulation.SimulationFragment
 import com.namib.explorer.ui.starcommand.StarCommandFragment
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -30,8 +31,26 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.missionState.collect { state ->
-                    binding.headerConnection.text = if (state.isOnline) "● LINKED" else "● OFFLINE"
-                    binding.headerConnection.setTextColor(getColor(if (state.isOnline) R.color.green_500 else R.color.amber_500))
+                    // Three distinct facts, not two: probing is neither linked nor
+                    // offline, and the chip has to say which state the operator is in.
+                    val label: String
+                    val color: Int
+                    when (state.feedMode) {
+                        FeedMode.LIVE -> {
+                            label = "● LINKED"
+                            color = R.color.green_500
+                        }
+                        FeedMode.PROBING -> {
+                            label = "● LINKING"
+                            color = R.color.sky_400
+                        }
+                        FeedMode.MOCK -> {
+                            label = "● SIMULATED"
+                            color = R.color.amber_500
+                        }
+                    }
+                    binding.headerConnection.text = label
+                    binding.headerConnection.setTextColor(getColor(color))
                 }
             }
         }
@@ -44,6 +63,16 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.startPolling()
+    }
+
+    override fun onStop() {
+        viewModel.stopPolling()
+        super.onStop()
     }
 
     private fun showScreen(fragment: Fragment) {

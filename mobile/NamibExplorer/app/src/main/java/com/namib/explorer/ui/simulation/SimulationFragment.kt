@@ -7,12 +7,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.github.mikephil.charting.components.Description
+import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.namib.explorer.R
 import com.namib.explorer.data.SimulationEvent
+import com.namib.explorer.data.models.FeedMode
 import com.namib.explorer.data.models.MissionState
+import com.namib.explorer.data.models.TrendPoint
 import com.namib.explorer.databinding.FragmentSimulationBinding
 import com.namib.explorer.ui.common.StateFragment
 import kotlinx.coroutines.launch
@@ -38,31 +41,53 @@ class SimulationFragment : StateFragment(R.layout.fragment_simulation) {
     }
 
     private fun configureChart() {
-        binding.telemetryChart.description = Description().apply { text = "" }
-        binding.telemetryChart.setNoDataText("Waiting for telemetry stream")
-        binding.telemetryChart.setNoDataTextColor(Color.LTGRAY)
-        binding.telemetryChart.axisLeft.textColor = Color.LTGRAY
-        binding.telemetryChart.axisRight.isEnabled = false
-        binding.telemetryChart.xAxis.textColor = Color.LTGRAY
-        binding.telemetryChart.legend.textColor = Color.LTGRAY
-        binding.telemetryChart.setTouchEnabled(false)
+        binding.telemetryChart.apply {
+            description = Description().apply { text = "" }
+            setNoDataText("Waiting for telemetry stream")
+            setNoDataTextColor(Color.LTGRAY)
+            axisLeft.textColor = Color.LTGRAY
+            axisRight.isEnabled = false
+            xAxis.textColor = Color.LTGRAY
+            xAxis.position = XAxis.XAxisPosition.BOTTOM
+            legend.textColor = Color.LTGRAY
+            setTouchEnabled(true)
+        }
     }
 
     private fun render(state: MissionState) {
-        val telemetry = state.telemetry
-        val entries = listOf(
-            Entry(0f, telemetry.groundTemperature.toFloat()),
-            Entry(1f, telemetry.airTemperature.toFloat()),
-            Entry(2f, telemetry.humidity.toFloat()),
-            Entry(3f, telemetry.battery.toFloat()),
-            Entry(4f, telemetry.water.toFloat()),
-            Entry(5f, telemetry.energy.toFloat())
-        )
-        val dataSet = LineDataSet(entries, "LIVE PROFILE").apply {
+        binding.chartTitle.text = when (state.feedMode) {
+            FeedMode.LIVE -> "LIVE TELEMETRY // AIR TEMP, LAST 60 SAMPLES"
+            FeedMode.PROBING -> "TELEMETRY // CONNECTING"
+            FeedMode.MOCK -> "SIMULATED TELEMETRY // LOCAL SEED"
+        }
+        renderChart(state.trend)
+        binding.eventLog.text = if (state.events.isEmpty()) {
+            "No events yet."
+        } else {
+            state.events.joinToString("\n") { event ->
+                "${event.time}  ${event.severity.uppercase()}  ${event.title}\n          ${event.detail}"
+            }
+        }
+    }
+
+    /**
+     * The old chart plotted six unrelated readings at x = 0..5, which looked like a
+     * trend but was a single snapshot. This plots `/environment/history`, so the
+     * line is an actual series over time.
+     */
+    private fun renderChart(trend: List<TrendPoint>) {
+        if (trend.isEmpty()) {
+            binding.telemetryChart.clear()
+            binding.telemetryChart.invalidate()
+            return
+        }
+
+        val entries = trend.mapIndexed { index, point -> Entry(index.toFloat(), point.value) }
+        val dataSet = LineDataSet(entries, "AIR TEMP °C").apply {
             color = Color.rgb(245, 158, 11)
             setCircleColor(Color.rgb(56, 189, 248))
             lineWidth = 2.5f
-            circleRadius = 4f
+            circleRadius = 3f
             setDrawValues(false)
             setDrawFilled(true)
             fillColor = Color.rgb(120, 72, 20)
@@ -70,9 +95,6 @@ class SimulationFragment : StateFragment(R.layout.fragment_simulation) {
         }
         binding.telemetryChart.data = LineData(dataSet)
         binding.telemetryChart.invalidate()
-        binding.eventLog.text = state.events.joinToString("\n") { event ->
-            "${event.time}  ${event.severity.uppercase()}  ${event.title}\n          ${event.detail}"
-        }
     }
 
     override fun onDestroyView() {

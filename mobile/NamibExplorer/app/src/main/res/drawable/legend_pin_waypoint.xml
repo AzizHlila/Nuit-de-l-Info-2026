@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waypoint: small amber square, deliberately angular so it differs from the round pins. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/amber_500" />
+    <stroke android:width="2dp" android:color="@color/navy_950" />
+    <corners android:radius="1dp" />
+    <size android:width="12dp" android:height="12dp" />
+</shape>

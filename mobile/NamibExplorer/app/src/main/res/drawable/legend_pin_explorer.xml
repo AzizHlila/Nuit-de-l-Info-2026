@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explorer pin: white disc with a dark rim, matching the marker drawn last on the map. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/white" />
+    <stroke android:width="2dp" android:color="@color/navy_950" />
+    <size android:width="12dp" android:height="12dp" />
+</shape>

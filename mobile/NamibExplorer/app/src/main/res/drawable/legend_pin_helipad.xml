@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Helisurface pin: hollow sky ring, so it reads as a landing pad rather than an asset. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@android:color/transparent" />
+    <stroke android:width="3dp" android:color="@color/sky_400" />
+    <size android:width="12dp" android:height="12dp" />
+</shape>

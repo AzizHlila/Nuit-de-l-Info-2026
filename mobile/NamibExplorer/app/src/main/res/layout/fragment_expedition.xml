@@ -4,17 +4,70 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="EXPEDITION HUB" android:textColor="@color/amber_500" android:textSize="11sp" android:textStyle="bold" android:fontFamily="monospace" android:letterSpacing="0.12" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="MAP &amp; SYSTEMS" android:textColor="@color/white" android:textSize="25sp" android:textStyle="bold" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="The Namib field picture: route, waypoints, weather risk, and every connected subsystem in one view." android:textColor="@color/slate_400" android:textSize="13sp" />
-        <FrameLayout android:layout_width="match_parent" android:layout_height="300dp" android:layout_marginTop="16dp" android:background="@color/navy_800">
+
+        <!--
+          The map frame carries a thin amber border so the OSM basemap reads as an
+          instrument panel rather than a floating image. The attribution strip is
+          required by the OpenStreetMap licence — it is not decoration.
+        -->
+        <!-- MapGestureFrame, not a plain FrameLayout: inside a ScrollView, osmdroid
+             never asks its parent to stop intercepting, so vertical pans scrolled the
+             page instead of the map and it appeared frozen. -->
+        <com.namib.explorer.ui.common.MapGestureFrame android:layout_width="match_parent" android:layout_height="320dp" android:layout_marginTop="16dp" android:background="@color/navy_950">
             <org.osmdroid.views.MapView android:id="@+id/mapView" android:layout_width="match_parent" android:layout_height="match_parent" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start" android:layout_margin="10dp" android:padding="7dp" android:background="@drawable/bg_chip" android:text="SIMULATED GPS // NAMIB" android:textColor="@color/amber_400" android:textSize="10sp" android:fontFamily="monospace" />
-        </FrameLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start" android:layout_margin="10dp" android:padding="7dp" android:background="@drawable/bg_chip" android:text="NAMIB TRACK // DRAG TO PAN, PINCH TO ZOOM" android:textColor="@color/amber_400" android:textSize="10sp" android:fontFamily="monospace" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:background="@color/navy_950" android:alpha="0.85" android:text="© OpenStreetMap contributors" android:textColor="@color/slate_300" android:textSize="9sp" android:fontFamily="monospace" />
+            <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_map_frame" android:clickable="false" android:focusable="false" />
+        </com.namib.explorer.ui.common.MapGestureFrame>
+
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton android:id="@+id/centerMap" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="CENTER" android:textSize="10sp" android:textColor="@color/amber_400" android:background="@drawable/bg_button" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/toggleRoute" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:text="ROUTE" android:textSize="10sp" android:textColor="@color/amber_400" android:background="@drawable/bg_button" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/toggleEquipment" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:text="GEAR" android:textSize="10sp" android:textColor="@color/amber_400" android:background="@drawable/bg_button" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/toggleWaypoints" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="3dp" android:text="POINTS" android:textSize="10sp" android:textColor="@color/amber_400" android:background="@drawable/bg_button" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/centerMap" style="@style/Widget.Namib.Button" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginEnd="3dp" android:maxLines="2" android:text="CENTER" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/toggleRoute" style="@style/Widget.Namib.Button" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:maxLines="2" android:text="ROUTE" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/toggleEquipment" style="@style/Widget.Namib.Button" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:maxLines="2" android:text="GEAR" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/toggleWaypoints" style="@style/Widget.Namib.Button" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="3dp" android:maxLines="2" android:text="POINTS" />
         </LinearLayout>
+
         <TextView android:id="@+id/gpsReadout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="GPS STATUS // SIMULATED // -24.7312, +15.2748" android:textColor="@color/sky_400" android:textSize="11sp" android:fontFamily="monospace" />
+
+        <!--
+          Legend. Each row is a coloured swatch plus the words that explain it, because
+          a pin colour means nothing to someone who did not write the map code. The
+          swatches are shapes in drawables/, so the legend and the pins cannot drift.
+        -->
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardBackgroundColor="@color/navy_800" app:strokeColor="@color/line" app:strokeWidth="1dp" app:cardCornerRadius="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="14dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MAP LEGEND" android:textColor="@color/slate_400" android:textSize="11sp" android:textStyle="bold" android:fontFamily="monospace" android:letterSpacing="0.08" />
+
+                <!-- pins -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="PINS" android:textColor="@color/amber_500" android:textSize="9sp" android:fontFamily="monospace" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_pin_explorer" android:text="Explorer (live GPS)" />
+                        <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_pin_habitat" android:text="Habitat / shelter" />
+                        <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_pin_infrastructure" android:text="Solar, water, wind, comms" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_pin_helipad" android:text="Helisurface" />
+                        <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_pin_robot" android:text="QRX16 mule / CH2019 patrol" />
+                        <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_pin_waypoint" android:text="Route waypoint" />
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView style="@style/Namib.LegendRow" android:layout_marginTop="2dp" android:drawableStart="@drawable/legend_pin_alert" android:text="Active alert (snake, heat, storm)" />
+
+                <!-- route -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="ROUTE" android:textColor="@color/amber_500" android:textSize="9sp" android:fontFamily="monospace" />
+                <TextView style="@style/Namib.LegendRow" android:layout_marginTop="6dp" android:drawableStart="@drawable/legend_line_completed" android:text="Completed leg — already walked" />
+                <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_line_active" android:text="Active leg — walking it now" />
+                <TextView style="@style/Namib.LegendRow" android:drawableStart="@drawable/legend_line_planned" android:text="Planned leg — still ahead (dashed)" />
+
+                <!-- hazard -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="HAZARD" android:textColor="@color/amber_500" android:textSize="9sp" android:fontFamily="monospace" />
+                <TextView style="@style/Namib.LegendRow" android:layout_marginTop="6dp" android:drawableStart="@drawable/legend_zone_storm" android:text="Storm cell radius — red wash" />
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Pins turn amber when a system is degraded and red when it is offline or critical. Distances are measured from Camp Alpha." android:textColor="@color/slate_400" android:textSize="10sp" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="CONNECTED SUBSYSTEMS" android:textColor="@color/slate_400" android:textSize="11sp" android:textStyle="bold" android:fontFamily="monospace" />
         <GridLayout android:id="@+id/systemsGrid" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:columnCount="2" />
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardBackgroundColor="@color/navy_800" app:strokeColor="@color/line" app:strokeWidth="1dp" app:cardCornerRadius="4dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="14dp" android:orientation="vertical"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SEUL DANS LE NAMIB" android:textColor="@color/amber_400" android:textSize="12sp" android:textStyle="bold" android:fontFamily="monospace" /><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="A 121-day autonomous expedition led by explorer-scientist Stéphane Lévin. I.D.E.E. research connects human adaptation, habitat, water, energy, security, communications, drones, and robots to future space exploration." android:textColor="@color/slate_300" android:textSize="13sp" android:lineSpacingExtra="3dp" /></LinearLayout></com.google.android.material.card.MaterialCardView>

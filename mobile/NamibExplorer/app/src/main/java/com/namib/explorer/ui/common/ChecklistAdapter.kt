@@ -13,6 +13,9 @@ class ChecklistAdapter(
     private var items: List<ChecklistItem> = emptyList()
 
     fun submitList(newItems: List<ChecklistItem>) {
+        // The screen re-collects the whole mission state every poll tick, so an equal
+        // list must not trigger a full rebind — that would flicker the checkboxes.
+        if (items == newItems) return
         items = newItems
         notifyDataSetChanged()
     }

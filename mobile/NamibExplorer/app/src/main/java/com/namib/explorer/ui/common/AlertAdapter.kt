@@ -13,6 +13,8 @@ class AlertAdapter(
     private var items: List<MissionAlert> = emptyList()
 
     fun submitList(newItems: List<MissionAlert>) {
+        // Re-collected every poll tick; an unchanged list must not rebind.
+        if (items == newItems) return
         items = newItems
         notifyDataSetChanged()
     }

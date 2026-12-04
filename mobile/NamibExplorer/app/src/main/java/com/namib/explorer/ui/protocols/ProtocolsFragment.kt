@@ -32,15 +32,23 @@ class ProtocolsFragment : StateFragment(R.layout.fragment_protocols) {
     }
 
     private fun render(state: MissionState) {
-        val completed = state.completedChecklistCount
-        binding.readinessText.text = state.readiness
-        binding.readinessText.setTextColor(ContextCompat.getColor(requireContext(), if (state.readiness == "GO") R.color.green_500 else R.color.red_500))
-        binding.readinessDetail.text = "$completed / ${state.checklist.size} checks complete"
-        binding.readinessProgress.progress = (completed * 100) / state.checklist.size
-        binding.readinessProgress.progressTintList = ContextCompat.getColorStateList(requireContext(), if (state.readiness == "GO") R.color.green_500 else R.color.amber_500)
-        binding.checklistCount.text = "%02d / %02d".format(completed, state.checklist.size)
+        val go = state.readinessLabel == "GO"
+        binding.readinessText.text = state.readinessLabel
+        binding.readinessText.setTextColor(color(if (go) R.color.green_500 else R.color.red_500))
+
+        // The backend's sortie readiness is the authoritative answer to "did I pack
+        // everything?"; the checklist count is the fallback when it is unavailable.
+        binding.readinessDetail.text = state.readinessDetail
+        binding.readinessProgress.progress = state.readinessPercent
+        binding.readinessProgress.progressTintList =
+            ContextCompat.getColorStateList(requireContext(), if (go) R.color.green_500 else R.color.amber_500)
+
+        binding.checklistCount.text =
+            "%02d / %02d".format(state.completedChecklistCount, state.checklist.size)
         checklistAdapter.submitList(state.checklist)
     }
+
+    private fun color(id: Int): Int = ContextCompat.getColor(requireContext(), id)
 
     override fun onDestroyView() {
         super.onDestroyView()

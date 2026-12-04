@@ -10,5 +10,26 @@
     </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
     <androidx.fragment.app.FragmentContainerView android:id="@+id/screen_container" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-    <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottomNavigation" android:layout_width="match_parent" android:layout_height="72dp" android:background="@color/navy_950" app:itemIconTint="@color/nav_item_colors" app:itemTextColor="@color/nav_item_colors" app:itemRippleColor="@color/amber_900" app:labelVisibilityMode="labeled" app:menu="@menu/bottom_navigation" />
+    <!--
+      Height is wrap_content with a minimum, not a fixed 72dp. With a fixed height the
+      icon and the (12sp default) label were laid out into the same 72dp and printed on
+      top of each other. Letting the bar measure itself, plus the smaller monospace
+      label in the theme, keeps the two stacked. `elevation=0` avoids Material's
+      default 8dp shadow lifting the bar over the content.
+    -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="68dp"
+        android:background="@color/navy_950"
+        app:elevation="0dp"
+        app:itemIconSize="22dp"
+        app:itemIconTint="@color/nav_item_colors"
+        app:itemTextColor="@color/nav_item_colors"
+        app:itemRippleColor="@color/amber_900"
+        app:itemTextAppearanceActive="@style/TextAppearance.Namib.NavLabel"
+        app:itemTextAppearanceInactive="@style/TextAppearance.Namib.NavLabel"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_navigation" />
 </LinearLayout>

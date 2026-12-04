@@ -13,6 +13,14 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+
+        // Where the FastAPI backend lives. 10.0.2.2 is the emulator's alias for the
+        // host machine, so `uvicorn app.main:app` on the laptop is reachable with no
+        // port forwarding. Override for a phone on the same Wi-Fi:
+        //   ./gradlew installDebug -PnamibApiBaseUrl=http://192.168.1.20:8000
+        val apiBaseUrl = (project.findProperty("namibApiBaseUrl") as String?)
+            ?: "http://10.0.2.2:8000"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
@@ -36,6 +44,8 @@ android {
 
     buildFeatures {
         viewBinding = true
+        // Needed for BuildConfig.API_BASE_URL.
+        buildConfig = true
     }
 }
 
