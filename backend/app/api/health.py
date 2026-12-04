@@ -14,7 +14,7 @@ from app.services.store import store
 
 router = APIRouter(prefix="/health", tags=["health"])
 
-INTERVALS = ("1m", "5m", "15m", "1h", "auto")
+INTERVALS = ("1m", "5m", "15m", "1h", "1d", "auto")
 BUCKETS = ("15m", "1h", "1d")
 
 

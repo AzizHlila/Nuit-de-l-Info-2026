@@ -69,10 +69,17 @@ class MockStore:
 
     # ------------------------------------------------------------ time series
 
-    def append_sample(self, stream: str, timestamp: datetime, values: dict[str, Any]) -> None:
-        self._samples.setdefault(stream, deque(maxlen=MAX_SAMPLES)).append(
-            {"timestamp": to_iso(timestamp), "values": dict(values)}
-        )
+    def append_sample(
+        self,
+        stream: str,
+        timestamp: datetime,
+        values: dict[str, Any],
+        subject: str | None = None,
+    ) -> None:
+        row: dict[str, Any] = {"timestamp": to_iso(timestamp), "values": dict(values)}
+        if subject is not None:
+            row["subject"] = subject
+        self._samples.setdefault(stream, deque(maxlen=MAX_SAMPLES)).append(row)
 
     def append_samples(self, stream: str, rows: list[dict[str, Any]]) -> None:
         series = self._samples.setdefault(stream, deque(maxlen=MAX_SAMPLES))
@@ -86,17 +93,21 @@ class MockStore:
         start: datetime,
         end: datetime,
         limit: int = 5000,
+        subject: str | None = None,
     ) -> list[dict[str, Any]]:
         rows = [
             deepcopy(sample)
             for sample in self._samples.get(stream, ())
             if start <= parse_iso(sample["timestamp"]) <= end
+            and (subject is None or sample.get("subject") == subject)
         ]
         rows.sort(key=lambda item: item["timestamp"])
         return rows[-limit:]
 
-    def count_samples(self, stream: str) -> int:
-        return len(self._samples.get(stream, ()))
+    def count_samples(self, stream: str, subject: str | None = None) -> int:
+        if subject is None:
+            return len(self._samples.get(stream, ()))
+        return sum(1 for row in self._samples.get(stream, ()) if row.get("subject") == subject)
 
 
 store = MockStore()

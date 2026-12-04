@@ -1,13 +1,18 @@
-"""Assistant robot endpoints, including the life-saving auto-return (API_SPEC.md §9)."""
+"""Assistant robot endpoints.
+
+Robots are also devices: ``GET /devices?type=assistant_robot`` lists them and
+``GET /devices/{id}`` returns the full record. This module only keeps what is
+specific to robots — the position trail and the life-saving auto-return.
+"""
 
 from __future__ import annotations
 
 from datetime import timedelta
 from typing import Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
 
-from app.services import params
+from app.services import params, series
 from app.services.errors import bad_request, conflict, not_found
 from app.services.store import store
 from app.services.timeutil import to_iso, utcnow
@@ -15,8 +20,6 @@ from app.simulation.engine import engine
 
 router = APIRouter(prefix="/robots", tags=["robots"])
 
-ROLES = ("transport_mule", "patrol", "recon_drone")
-STATUSES = ("online", "degraded", "offline", "maintenance")
 RESCUE_TARGETS = ("camp", "helipad")
 
 
@@ -34,37 +37,25 @@ def _load_rescue(robot_id: str) -> dict[str, Any]:
     return rescue
 
 
-@router.get("", summary="List assistant robots")
-def list_robots(
-    role: str | None = Query(None, description="Comma-separated robot roles."),
-    status: str | None = Query(None, description="Comma-separated robot statuses."),
-    limit: params.Limit = 50,
+@router.get("/{robot_id}/position", summary="Robot position history")
+def get_robot_history(
+    robot_id: str,
+    start: params.TimeFrom = None,
+    end: params.TimeTo = None,
+    limit: params.Limit = 200,
     offset: params.Offset = 0,
 ) -> Any:
-    roles = params.csv_values(role, ROLES, "role")
-    statuses = params.csv_values(status, STATUSES, "status")
-
-    items = [
-        item
-        for item in store.get("robots")["items"]
-        if params.matches(item["role"], roles) and params.matches(item["status"], statuses)
-    ]
-    items, total = params.page(items, limit, offset)
-    return {"items": items, "total": total, "limit": limit, "offset": offset}
-
-
-@router.get("/{robot_id}", summary="Robot details")
-def get_robot(robot_id: str) -> Any:
-    return _load_robot(robot_id)
-
-
-@router.get("/{robot_id}/status", summary="Robot status and issues")
-def get_robot_status(robot_id: str) -> Any:
+    """Track of one robot, sampled every 10 s by the simulation engine."""
     _load_robot(robot_id)
-    status = store.get(f"robots/{robot_id}.status")
-    if status is None:
-        raise not_found("robot status", robot_id)
-    return status
+    resolved = params.resolve_range(
+        start, end, default_span=timedelta(hours=1), max_span=timedelta(days=7)
+    )
+    samples = store.read_samples(
+        "robot_location", start=resolved[0], end=resolved[1], subject=robot_id
+    )
+    return series.flat_payload(
+        samples, start=resolved[0], end=resolved[1], limit=limit, offset=offset
+    )
 
 
 @router.get("/{robot_id}/rescue", summary="Auto-return state")
@@ -96,9 +87,7 @@ def order_rescue(robot_id: str, body: dict[str, Any]) -> Any:
             {"robot_id": robot_id, "state": rescue["state"]},
         )
     if "explorer_return" not in robot["capabilities"]:
-        raise conflict(
-            f"Robot '{robot_id}' has no transport capacity.", {"robot_id": robot_id}
-        )
+        raise conflict(f"Robot '{robot_id}' has no transport capacity.", {"robot_id": robot_id})
 
     estimated_seconds = 1420 - int(robot["battery"]["level"] * 4)
     now = utcnow()
@@ -119,15 +108,14 @@ def order_rescue(robot_id: str, body: dict[str, Any]) -> Any:
     rescues[robot_id] = rescue
     store.set("robots/rescue", rescues)
 
-    for index, item in enumerate(store.get("robots")["items"]):
+    robots = store.get("robots")
+    for item in robots["items"]:
         if item["id"] == robot_id:
-            robots = store.get("robots")
-            robots["items"][index]["mode"] = "returning"
-            store.set("robots", robots)
-            break
+            item["mode"] = "returning"
+    store.set("robots", robots)
 
-    # Hand the order to the simulator so the mule physically moves back, and let
-    # it emit the corresponding alert and HQ report.
+    # Hand the order to the simulator so the mule physically moves back and emits
+    # the corresponding alert and HQ report.
     if robot_id == "dev-robot-01":
         engine.order_rescue(target)
 

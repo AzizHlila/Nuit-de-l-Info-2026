@@ -54,31 +54,30 @@ def _sync_summary(checklist: dict[str, Any]) -> None:
     store.set("checklists/index", listing)
 
 
-@router.get("", summary="Checklist summaries")
+@router.get("", summary="Checklists with their items")
 def list_checklists(
     type: str | None = Query(None, description="Comma-separated checklist types."),
     status: str | None = Query(None, description="Comma-separated statuses."),
     limit: params.Limit = 50,
     offset: params.Offset = 0,
 ) -> Any:
+    """There is no separate detail endpoint: each item carries its full `items` array."""
     types = params.csv_values(type, CHECKLIST_TYPES, "type")
     statuses = params.csv_values(status, CHECKLIST_STATUSES, "status")
 
-    payload = store.get("checklists/index")
-    items = [
-        item
-        for item in payload["items"]
-        if params.matches(item["type"], types) and params.matches(item["status"], statuses)
-    ]
-    payload["items"], payload["total"] = params.page(items, limit, offset)
-    payload["limit"], payload["offset"] = limit, offset
-    return payload
+    summaries = store.get("checklists/index")["items"]
+    items = []
+    for summary in summaries:
+        if not (
+            params.matches(summary["type"], types)
+            and params.matches(summary["status"], statuses)
+        ):
+            continue
+        full = store.get(f"checklists/{summary['id']}") or {}
+        items.append({**summary, **{key: full[key] for key in ("items",) if key in full}})
 
-
-@router.get("/{checklist_id}", summary="Checklist with items")
-def get_checklist(checklist_id: str) -> Any:
-    checklist = _load_checklist(checklist_id)
-    return checklist
+    items, total = params.page(items, limit, offset)
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 
 @router.patch("/{checklist_id}/items/{item_id}", summary="Check or uncheck an item")

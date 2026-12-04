@@ -63,6 +63,18 @@ SEGMENTS: list[Segment] = [
 TOTAL_DISTANCE_M = sum(segment.length_m for segment in SEGMENTS)
 
 
+def polyline() -> list[list[float]]:
+    """The planned route as ``[[lon, lat], ...]`` (GeoJSON axis order)."""
+    return [[round(lon, 6), round(lat, 6)] for _, lat, lon in WAYPOINTS]
+
+
+def segment_bounds() -> tuple[float, float, float, float]:
+    """(min_lat, min_lon, max_lat, max_lon) covering the route."""
+    lats = [lat for _, lat, _ in WAYPOINTS]
+    lons = [lon for _, _, lon in WAYPOINTS]
+    return min(lats), min(lons), max(lats), max(lons)
+
+
 def point_at(distance_m: float) -> tuple[float, float]:
     """Coordinates at ``distance_m`` along the route, clamped to both ends."""
     remaining = max(0.0, min(distance_m, TOTAL_DISTANCE_M))

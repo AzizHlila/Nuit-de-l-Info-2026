@@ -14,7 +14,7 @@ from typing import Any, Iterable
 
 from app.services import params
 from app.services.errors import bad_request
-from app.services.timeutil import to_iso
+from app.services.timeutil import parse_iso, to_iso
 
 # stream -> metric -> unit. This is the single source of truth for what the
 # simulator may write, and for what history endpoints can return.
@@ -62,10 +62,43 @@ STREAMS: dict[str, dict[str, str]] = {
         "cargo_weight_kg": "kg",
         "distance_to_explorer_m": "m",
     },
+    # One document per robot per tick, keyed by the sample's "robot_id".
+    "robot_location": {
+        "lat": "deg",
+        "lon": "deg",
+        "altitude_m": "m",
+        "heading_deg": "deg",
+        "distance_to_camp_m": "m",
+        "battery_percent": "%",
+    },
 }
 
 # Metrics that must stay integers when returned (counts).
 INTEGER_METRICS = {"satellites"}
+
+# Allowed downsampling intervals, in seconds. `auto` picks one from the span.
+INTERVAL_SECONDS = {
+    "1m": 60,
+    "5m": 300,
+    "15m": 900,
+    "1h": 3600,
+    "1d": 86400,
+}
+
+
+def resolve_interval(interval: str, start, end) -> int:
+    """Bucket width in seconds. `auto` targets ~60 points over the range."""
+    if interval in INTERVAL_SECONDS:
+        return INTERVAL_SECONDS[interval]
+    span = max((end - start).total_seconds(), 1.0)
+    return max(5, int(span / 60))
+
+
+def _bucket_key(timestamp: str, width_s: int) -> str:
+    """Floor an ISO timestamp to the start of its bucket."""
+    moment = parse_iso(timestamp)
+    epoch = int(moment.timestamp())
+    return to_iso(moment.fromtimestamp(epoch - epoch % width_s, tz=moment.tzinfo))
 
 
 def units_for(stream: str) -> dict[str, str]:
@@ -92,16 +125,39 @@ def columnar_payload(
     offset: int,
     interval: str | None = None,
 ) -> dict[str, Any]:
-    """Build the shared columnar history payload from raw samples."""
+    """Build the shared columnar history payload from raw samples.
+
+    Samples are aggregated per bucket (mean), which keeps a 5 s stream usable over a
+    multi-hour range without shipping thousands of points to the chart.
+    """
     registry = STREAMS[stream]
     columns = metrics or list(registry)
+    width_s = resolve_interval(interval or "auto", start, end)
+
+    buckets: dict[str, dict[str, list[float]]] = {}
+    for sample in samples:
+        key = _bucket_key(sample["timestamp"], width_s)
+        bucket = buckets.setdefault(key, {column: [] for column in columns})
+        for column in columns:
+            value = sample["values"].get(column)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                bucket[column].append(value)
 
     items = [
         {
-            "timestamp": sample["timestamp"],
-            "values": {key: sample["values"].get(key) for key in columns},
+            "timestamp": key,
+            "values": {
+                column: (
+                    round(sum(values) / len(values))
+                    if column in INTEGER_METRICS
+                    else round(sum(values) / len(values), 2)
+                )
+                if values
+                else None
+                for column, values in bucket.items()
+            },
         }
-        for sample in samples
+        for key, bucket in sorted(buckets.items())
     ]
     page, total = params.page(items, limit, offset)
 

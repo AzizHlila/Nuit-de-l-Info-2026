@@ -11,10 +11,10 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.services.series import STREAMS
-from app.services.timeutil import to_iso
+from app.services.timeutil import to_iso, utcnow
 
 PEAK_HOUR = 14  # local solar noon, roughly
 
@@ -78,6 +78,106 @@ class WeatherSimulator:
     storm_intensity: float = 0.0  # 0..1, driven by the scenario
     heat_offset: float = 0.0  # °C added by the scenario
 
+    # A storm cell has a *place*, and that place moves with the wind. The alert
+    # shown on the map follows this cell, not the explorer.
+    storm_lat: float = field(default=0.0)
+    storm_lon: float = field(default=0.0)
+    storm_radius_m: float = field(default=2500.0)
+    storm_speed_mps: float = field(default=9.0)
+
+    def __post_init__(self) -> None:
+        from app.simulation import geo
+
+        if not self.storm_lat and not self.storm_lon:
+            self.storm_lat, self.storm_lon = self._upwind_point(geo.CAMP, 9000)
+
+    # ------------------------------------------------------------- storm cell
+
+    @staticmethod
+    def _offset(lat: float, lon: float, north_m: float, east_m: float) -> tuple[float, float]:
+        from app.simulation import geo
+
+        return (
+            round(lat + north_m / geo.METERS_PER_DEGREE_LAT, 6),
+            round(lon + east_m / geo.meters_per_degree_lon(lat), 6),
+        )
+
+    def _upwind_point(self, origin: tuple[float, float], distance_m: float) -> tuple[float, float]:
+        """Where a cell must start to blow *downwind* onto ``origin``."""
+        radians = math.radians(self.wind_direction)
+        # Wind blows *from* wind_direction, so the cell starts upwind.
+        north = distance_m * math.cos(radians)
+        east = distance_m * math.sin(radians)
+        return self._offset(origin[0], origin[1], north, east)
+
+    def advance_storm(self, elapsed_s: float) -> None:
+        """Move the cell downwind; respawn upwind once it has blown past camp."""
+        from app.simulation import geo
+
+        if self.storm_intensity <= 0:
+            return
+        radians = math.radians((self.wind_direction + 180) % 360)
+        travel = self.storm_speed_mps * elapsed_s
+        self.storm_lat, self.storm_lon = self._offset(
+            self.storm_lat,
+            self.storm_lon,
+            travel * math.cos(radians),
+            travel * math.sin(radians),
+        )
+        if geo.distance_to_camp(self.storm_lat, self.storm_lon) > 14_000:
+            # Blown past: start again upwind so the demo keeps going.
+            self.storm_lat, self.storm_lon = self._upwind_point(geo.CAMP, 9000)
+
+    def storm_position(self) -> dict:
+        """Position the map should pin the storm to."""
+        from app.simulation import geo
+
+        return {
+            "lat": self.storm_lat,
+            "lon": self.storm_lon,
+            "accuracy_m": round(self.storm_radius_m),
+            "description": "storm cell center",
+            "distance_to_camp_m": geo.distance_to_camp(self.storm_lat, self.storm_lon),
+        }
+
+    def storm_payload(self) -> dict:
+        """The cell as the map needs it: where it is, where it is going, when it lands.
+
+        Only the wind/dust alerts knew about the cell before, so it appeared and
+        vanished with the alert. Exposing it on /environment/current means the map
+        can draw it permanently and show an ETA, which is the part an operator
+        actually plans around.
+        """
+        from app.simulation import geo
+
+        position = self.storm_position()
+        distance = position["distance_to_camp_m"]
+        # The cell travels *downwind*: wind_direction is where the wind blows from.
+        travel_bearing = (self.wind_direction + 180) % 360
+        eta = None
+        if self.storm_intensity > 0 and self.storm_speed_mps > 0:
+            eta = to_iso(
+                utcnow() + timedelta(seconds=max(0, distance - self.storm_radius_m) / self.storm_speed_mps)
+            )
+
+        return {
+            **position,
+            "active": self.storm_intensity > 0,
+            "intensity": round(self.storm_intensity, 2),
+            "radius_m": round(self.storm_radius_m),
+            "heading_deg": round(travel_bearing, 1),
+            "speed_mps": round(self.storm_speed_mps, 1),
+            "wind_from_deg": round(self.wind_direction, 1),
+            "eta_camp": eta,
+            "overhead": self.storm_overhead,
+        }
+
+    @property
+    def storm_overhead(self) -> bool:
+        from app.simulation import geo
+
+        return geo.distance_to_camp(self.storm_lat, self.storm_lon) < self.storm_radius_m
+
     def sample(self, now: datetime) -> dict[str, float]:
         # Night floor 16 °C, mid-afternoon peak ~44 °C, plus scenario offset.
         temperature = 16 + 28 * diurnal(now) + self.heat_offset
@@ -124,6 +224,8 @@ class WeatherSimulator:
 
     def current_payload(self, now: datetime, values: dict[str, float]) -> dict:
         """Rebuilt every tick, same shape as GET /environment/current."""
+        from app.simulation import geo
+
         stamp = to_iso(now)
         statuses = {metric: metric_status(metric, value) for metric, value in values.items()}
         if values["wind_gust"] >= 32 or values["uv_index"] >= 11:
@@ -135,11 +237,14 @@ class WeatherSimulator:
 
         return {
             "timestamp": stamp,
-            "location": {"lat": -24.4798, "lon": 15.2281, "description": "camp_center"},
+            "location": {"lat": geo.CAMP[0], "lon": geo.CAMP[1], "description": "camp_center"},
             "source_device_id": "dev-ws-01",
             "condition": self.condition,
             "summary": self._summary(values),
             "overall_status": overall,
+            # The storm cell's position, heading and ETA — drawn as a moving shape
+            # on the map rather than waiting for the wind alert to fire.
+            "storm": self.storm_payload(),
             "measurements": [
                 {
                     "metric": metric,
