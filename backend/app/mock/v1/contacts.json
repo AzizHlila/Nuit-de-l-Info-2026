@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": "contact-hq",
+      "name": "Star Command HQ",
+      "role": "mission_control",
+      "organisation": "I.D.E.E.",
+      "channel": "hf_radio",
+      "frequency": "14.290 MHz",
+      "position": { "lat": -22.559400, "lon": 17.083200, "altitude_m": 1700, "description": "Windhoek, Namibia" },
+      "status": "reachable",
+      "last_contact_at": "2026-12-03T10:00:04Z",
+      "notes": "Hourly status report at :00."
+    },
+    {
+      "id": "contact-helo",
+      "name": "Medevac helicopter",
+      "role": "air_support",
+      "organisation": "Air rescue",
+      "channel": "hf_radio",
+      "frequency": "121.500 MHz",
+      "position": { "lat": -24.610000, "lon": 15.520000, "altitude_m": 900, "description": "Standby pad, 30 km NE" },
+      "status": "standby",
+      "last_contact_at": null,
+      "notes": "Call only for a helipad extraction."
+    },
+    {
+      "id": "contact-support",
+      "name": "Base support team",
+      "role": "logistics",
+      "organisation": "Expedition support",
+      "channel": "satellite",
+      "position": { "lat": -24.727390, "lon": 15.342391, "altitude_m": 607, "description": "Virtual presence at camp" },
+      "status": "reachable",
+      "last_contact_at": "2026-12-03T09:30:00Z",
+      "notes": "24/7 monitoring of the telemetry stream."
+    }
+  ]
+}

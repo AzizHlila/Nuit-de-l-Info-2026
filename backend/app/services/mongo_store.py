@@ -41,6 +41,7 @@ SAMPLE_COLLECTIONS = {
     "location": "location_samples",
     "camp": "camp_samples",
     "robot": "robot_samples",
+    "robot_location": "robot_location_samples",
 }
 
 
@@ -141,10 +142,23 @@ class MongoStore:
             collection.create_index([("ts", ASCENDING)])
         return collection
 
-    def append_sample(self, stream: str, timestamp: datetime, values: dict[str, Any]) -> None:
-        self._ensure_index(stream).insert_one(
-            {"ts": timestamp, "timestamp": to_iso(timestamp), "values": dict(values)}
-        )
+    def append_sample(
+        self,
+        stream: str,
+        timestamp: datetime,
+        values: dict[str, Any],
+        subject: str | None = None,
+    ) -> None:
+        """Append one sample. ``subject`` disambiguates streams shared by several
+        sources, e.g. one ``robot_location`` stream for every robot."""
+        document: dict[str, Any] = {
+            "ts": timestamp,
+            "timestamp": to_iso(timestamp),
+            "values": dict(values),
+        }
+        if subject is not None:
+            document["subject"] = subject
+        self._ensure_index(stream).insert_one(document)
 
     def append_samples(self, stream: str, rows: list[dict[str, Any]]) -> None:
         if not rows:
@@ -154,6 +168,7 @@ class MongoStore:
                 "ts": parse_iso(row["timestamp"]),
                 "timestamp": row["timestamp"],
                 "values": dict(row["values"]),
+                **({"subject": row["subject"]} if "subject" in row else {}),
             }
             for row in rows
         ]
@@ -166,17 +181,24 @@ class MongoStore:
         start: datetime,
         end: datetime,
         limit: int = 5000,
+        subject: str | None = None,
     ) -> list[dict[str, Any]]:
+        query: dict[str, Any] = {"ts": {"$gte": start, "$lte": end}}
+        if subject is not None:
+            query["subject"] = subject
         cursor = (
             self.sample_collections[stream]
-            .find({"ts": {"$gte": start, "$lte": end}}, {"timestamp": 1, "values": 1})
+            .find(query, {"timestamp": 1, "values": 1})
             .sort("ts", ASCENDING)
         )
         rows = [{"timestamp": doc["timestamp"], "values": doc["values"]} for doc in cursor]
         return rows[-limit:]
 
-    def count_samples(self, stream: str) -> int:
-        return self.sample_collections[stream].count_documents({})
+    def count_samples(self, stream: str, subject: str | None = None) -> int:
+        collection = self.sample_collections[stream]
+        if subject is None:
+            return collection.count_documents({})
+        return collection.count_documents({"subject": subject})
 
     def close(self) -> None:
         self.client.close()

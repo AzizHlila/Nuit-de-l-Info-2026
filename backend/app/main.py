@@ -20,6 +20,7 @@ from app.api import (
     health,
     hq,
     location,
+    mapview,
     missions,
     robots,
     simulation,
@@ -48,6 +49,7 @@ MODULES = (
     missions,
     checklists,
     hq,
+    mapview,
     simulation,
 )
 

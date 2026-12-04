@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import os
 import random
 from datetime import datetime
@@ -61,6 +62,7 @@ class SimulationEngine:
 
         self._task: asyncio.Task | None = None
         self._active_alerts: dict[str, str] = {}  # rule key -> alert id
+        self._wildlife_tracks: dict[str, dict] = {}  # rule -> moving track
         self._pending_reports: set[str] = set()
 
     # ------------------------------------------------------------ lifecycle
@@ -187,6 +189,7 @@ class SimulationEngine:
         self.mule.follow(self.gps.lat, self.gps.lon, dt)
         self.patrol.patrol(dt)
         self.camp.tick(now, dt, env_values["wind_speed"])
+        self.weather.advance_storm(dt)
 
         camp_values = self.camp.sample(now)
         mule_values = self.mule.sample(now)
@@ -217,7 +220,28 @@ class SimulationEngine:
         self.gps_samples += 1
         store.set("location/current", self.gps.current_payload(now, values))
         store.append_sample("location", now, values)
+        self._append_robot_positions(now)
         self._persist_route_progress()
+
+    def _append_robot_positions(self, now: datetime) -> None:
+        """Both robots' trails, sampled at the same 10 s cadence as the explorer."""
+        for robot_id, lat, lon, battery, heading in (
+            ("dev-robot-01", self.mule.lat, self.mule.lon, self.mule.battery, self.gps.heading),
+            ("dev-robot-02", self.patrol.lat, self.patrol.lon, self.patrol.battery, self.patrol.angle_deg),
+        ):
+            store.append_sample(
+                "robot_location",
+                now,
+                {
+                    "lat": lat,
+                    "lon": lon,
+                    "altitude_m": 611.0 if robot_id == "dev-robot-01" else 607.5,
+                    "heading_deg": round(heading, 1),
+                    "distance_to_camp_m": geo.distance_to_camp(lat, lon),
+                    "battery_percent": round(battery, 1),
+                },
+                subject=robot_id,
+            )
 
     # ------------------------------------------------------------ persistence
 
@@ -414,6 +438,71 @@ class SimulationEngine:
         self._active_alerts[rule] = alert["id"]
         return alert["id"]
 
+    def _advance_tracked_wildlife(self, env_values: dict[str, float]) -> None:
+        """Move every live wildlife alert along its bearing; resolve it if it leaves."""
+        if not self._wildlife_tracks:
+            return
+        dt = TICK_SECONDS * self.speed
+        for rule in list(self._wildlife_tracks):
+            track = self._wildlife_tracks[rule]
+            radians = math.radians(track["bearing_deg"])
+            travel = track["speed_mps"] * dt
+            track["lat"] = round(track["lat"] + travel * math.cos(radians) / geo.METERS_PER_DEGREE_LAT, 6)
+            track["lon"] = round(
+                track["lon"] + travel * math.sin(radians) / geo.meters_per_degree_lon(track["lat"]), 6
+            )
+            distance = geo.distance_to_camp(track["lat"], track["lon"])
+            species = rule.split(":", 1)[1]
+            self.update_alert(
+                rule,
+                position={
+                    "lat": track["lat"],
+                    "lon": track["lon"],
+                    "accuracy_m": 6.0,
+                    "description": "moving wildlife",
+                    "distance_to_camp_m": distance,
+                },
+                message=(
+                    f"{species.capitalize()} moving, {distance} m from camp, "
+                    f"bearing {track['bearing_deg']:.0f}°."
+                ),
+                data={"distance_m": distance, "bearing_deg": round(track["bearing_deg"])},
+            )
+            if distance > 1500:
+                self.resolve_alert(rule)
+                self._wildlife_tracks.pop(rule, None)
+
+    def update_alert(
+        self,
+        rule: str,
+        *,
+        position: dict | None = None,
+        message: str | None = None,
+        data: dict | None = None,
+    ) -> None:
+        """Move/refresh a still-active alert so the map pin follows the event."""
+        alert_id = self._active_alerts.get(rule)
+        if not alert_id:
+            return
+        alerts = store.get("alerts")
+        now = to_iso(utcnow())
+        for item in alerts["items"]:
+            if item["id"] != alert_id or item["status"] != "active":
+                continue
+            if position is not None:
+                item["position"] = position
+                # `track` is the path the event followed, so the map can draw the
+                # storm cell or the animal moving instead of a frozen pin.
+                track = item.setdefault("track", [])
+                track.append({"at": now, "lat": position["lat"], "lon": position["lon"]})
+                item["track"] = track[-50:]
+            if message is not None:
+                item["message"] = message
+            if data is not None:
+                item["data"] = {**item.get("data", {}), **data}
+            item["updated_at"] = now
+        store.set("alerts", alerts)
+
     def resolve_alert(self, rule: str) -> None:
         alert_id = self._active_alerts.pop(rule, None)
         if not alert_id:
@@ -449,17 +538,34 @@ class SimulationEngine:
         elif health_values["body_temperature"] < 38.0 and not self.health.distress:
             self.resolve_alert("heatstroke")
 
-        if env_values["wind_gust"] >= 30:
+        # Wind and dust follow the storm *cell*, whose position moves downwind,
+        # so the map pin travels with the weather rather than sitting on the camp.
+        wind_active = env_values["wind_gust"] >= 30 or (
+            self.weather.storm_overhead and env_values["wind_gust"] >= 24
+        )
+        if wind_active:
             self.raise_alert(
                 rule="wind",
                 category="environment",
                 severity="critical",
                 title="Dangerous wind gusts",
-                message=f"Wind gust at {env_values['wind_gust']} m/s.",
-                position=self.explorer_position(),
+                message=(
+                    f"Storm cell {self.weather.storm_position()['distance_to_camp_m']} m from camp, "
+                    f"gust {env_values['wind_gust']} m/s."
+                ),
+                position=self.weather.storm_position(),
                 data={"wind_gust": env_values["wind_gust"], "unit": "m/s"},
             )
-        elif env_values["wind_gust"] < 24:
+            self.update_alert(
+                "wind",
+                position=self.weather.storm_position(),
+                message=(
+                    f"Storm cell {self.weather.storm_position()['distance_to_camp_m']} m from camp, "
+                    f"gust {env_values['wind_gust']} m/s."
+                ),
+                data={"wind_gust": env_values["wind_gust"]},
+            )
+        elif env_values["wind_gust"] < 22 and not self.weather.storm_overhead:
             self.resolve_alert("wind")
 
         if env_values["dust_concentration"] >= 900:
@@ -468,8 +574,16 @@ class SimulationEngine:
                 category="environment",
                 severity="warning",
                 title="Dust storm",
-                message=f"Dust concentration at {env_values['dust_concentration']} µg/m³.",
-                position=self.explorer_position(),
+                message=(
+                    f"Dust concentration at {env_values['dust_concentration']} µg/m³, "
+                    f"cell {self.weather.storm_position()['distance_to_camp_m']} m away."
+                ),
+                position=self.weather.storm_position(),
+                data={"dust_concentration": env_values["dust_concentration"]},
+            )
+            self.update_alert(
+                "dust",
+                position=self.weather.storm_position(),
                 data={"dust_concentration": env_values["dust_concentration"]},
             )
         elif env_values["dust_concentration"] < 400:
@@ -489,9 +603,18 @@ class SimulationEngine:
         elif water and water["total_reserve_l"] >= 90:
             self.resolve_alert("water")
 
+        # Wildlife: the animal keeps moving, so its alert track follows it.
+        self._advance_tracked_wildlife(env_values)
+
         if self.scenario.wildlife_probability and random.random() < self.scenario.wildlife_probability:
             sighting = self.patrol.maybe_detect(1.0)
             if sighting:
+                self._wildlife_tracks[f"wildlife:{sighting['species']}"] = {
+                    "lat": sighting["lat"],
+                    "lon": sighting["lon"],
+                    "bearing_deg": float(sighting["bearing_deg"]),
+                    "speed_mps": round(random.uniform(0.4, 1.6), 2),
+                }
                 self.raise_alert(
                     rule=f"wildlife:{sighting['species']}",
                     category="wildlife",

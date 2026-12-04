@@ -11,7 +11,7 @@ from typing import Any
 
 from fastapi import APIRouter, Query
 
-from app.services.errors import bad_request, not_found
+from app.services.errors import bad_request
 from app.services.store import store
 from app.services.timeutil import to_iso, utcnow
 from app.simulation.engine import GPS_TICK_SECONDS, TICK_SECONDS, engine
@@ -20,7 +20,6 @@ router = APIRouter(prefix="/system", tags=["system"])
 
 AVAILABLE_SCENARIOS = ("normal", "heatstroke", "storm")
 MAX_SPEED = 60.0
-STREAMS = ("environment", "health", "location", "camp", "robot")
 
 
 def _validate_speed(raw: Any) -> float:
@@ -63,15 +62,6 @@ def set_scenario(body: dict[str, Any]) -> Any:
     return store.get("system/scenario")
 
 
-@router.get("/speed", summary="Current simulation speed")
-def get_speed() -> Any:
-    return {
-        "speed": engine.speed,
-        "tick_seconds": TICK_SECONDS,
-        "gps_tick_seconds": GPS_TICK_SECONDS,
-    }
-
-
 @router.patch("/speed", summary="Change simulation speed")
 def set_speed(body: dict[str, Any]) -> Any:
     engine.set_speed(_validate_speed(body.get("speed")))
@@ -112,20 +102,3 @@ def set_heat(
     }
 
 
-@router.post("/engine/start", status_code=202, summary="Start the simulation engine")
-async def start_engine() -> Any:
-    await engine.start()
-    return {"engine_running": engine.running, "scenario": engine.scenario.name}
-
-
-@router.post("/engine/stop", status_code=202, summary="Stop the simulation engine")
-async def stop_engine() -> Any:
-    await engine.stop()
-    return {"engine_running": engine.running, "scenario": engine.scenario.name}
-
-
-@router.get("/samples/{stream}", summary="Number of samples held by a stream")
-def get_sample_count(stream: str) -> Any:
-    if stream not in STREAMS:
-        raise not_found("stream", stream)
-    return {"stream": stream, "samples": store.count_samples(stream)}

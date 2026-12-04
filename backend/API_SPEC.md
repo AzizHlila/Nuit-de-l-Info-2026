@@ -97,13 +97,13 @@ Where each challenge of the official subject is served. Use this table when expl
 | Location | GET | `/location/current` | Current position |
 | Location | GET | `/location/history` | Past track points |
 | Location | GET | `/location/route` | Planned route + progress |
-| Devices | GET | `/devices` | List all devices |
-| Devices | GET | `/devices/{device_id}` | Device details |
+| Map | GET | `/map` | Every map layer: habitat, infrastructure, helipad, robots, explorer, route, alerts |
+| Map | GET | `/map/contacts` | Radio / satellite contacts with positions |
+| Devices | GET | `/devices` | Single inventory: devices **and** robots (full records) |
 | Devices | GET | `/devices/{device_id}/status` | Connection / battery / health of the device |
 | Devices | GET | `/devices/{device_id}/telemetry` | Generic measurements from one device |
-| Alerts | GET | `/alerts` | Alert list with filters |
+| Alerts | GET | `/alerts` | Alert list with full records and `track` |
 | Alerts | GET | `/alerts/active` | Currently active alerts (badge / banner) |
-| Alerts | GET | `/alerts/{alert_id}` | Alert details |
 | Alerts | PATCH | `/alerts/{alert_id}/acknowledge` | Acknowledge an alert |
 | Camp | GET | `/camp/overview` | Water + energy + infrastructure summary |
 | Camp | GET | `/camp/water` | Water reserves and consumption |
@@ -111,24 +111,23 @@ Where each challenge of the official subject is served. Use this table when expl
 | Camp | GET | `/camp/infrastructure` | Structures, solar/wind arrays, comms, sensors |
 | Camp | GET | `/camp/equipment` | Equipment inventory with battery / status |
 | Camp | GET | `/camp/equipment/readiness` | Can the explorer leave with this sortie kit? |
-| Robots | GET | `/robots` | Assistant robots (transport mule, patrol) |
-| Robots | GET | `/robots/{robot_id}` | Robot details and mission role |
-| Robots | GET | `/robots/{robot_id}/status` | Robot status, battery and issues |
+| Robots | GET | `/robots/{robot_id}/position` | Robot trail, sampled every 10 s |
 | Robots | GET | `/robots/{robot_id}/rescue` | Current rescue / auto-return state |
 | Robots | POST | `/robots/{robot_id}/rescue` | Order auto-return to camp or helipad |
 | HQ | GET | `/hq/reports` | Status reports sent to Star Command |
 | HQ | GET | `/hq/reports/latest` | Last transmitted status |
 | HQ | POST | `/hq/reports` | Transmit a status report |
 | Mission | GET | `/missions/current` | Active mission metadata and progress |
-| Mission | GET | `/missions/tasks` | Task list with filters |
-| Mission | GET | `/missions/tasks/{task_id}` | Task details |
+| Mission | GET | `/missions/tasks` | Task list with filters, each task carrying its history |
 | Mission | PATCH | `/missions/tasks/{task_id}` | Update task (status, progress, notes) |
-| Checklists | GET | `/checklists` | Checklist summaries |
-| Checklists | GET | `/checklists/{checklist_id}` | Checklist with items |
+| Checklists | GET | `/checklists` | Checklists **with items** (no detail endpoint) |
 | Checklists | PATCH | `/checklists/{checklist_id}/items/{item_id}` | Check / uncheck an item |
-| System (dev) | GET | `/system/health` | Backend liveness — **not** the explorer health |
-| System (dev) | GET | `/system/scenario` | Current simulation scenario (optional) |
-| System (dev) | POST | `/system/scenario` | Switch scenario (optional, demo only) |
+| System (dev) | GET | `/system/health` | Engine state, scenario, speed, tick counters |
+| System (dev) | GET | `/system/scenario` | Current simulation scenario |
+| System (dev) | POST | `/system/scenario` | Switch scenario (`normal`, `heatstroke`, `storm`) |
+| System (dev) | PATCH | `/system/speed` | Change simulation speed |
+| System (dev) | POST | `/system/storm` | Set storm intensity (moves the storm cell) |
+| System (dev) | POST | `/system/heat` | Set an ambient heat offset |
 
 Pagination applies only where the endpoint lists a collection. Aggregate endpoints (`/dashboard`,
 `/environment/current`, `/health/current`, `/health/status`, `/location/current`, `/location/route`,
@@ -417,7 +416,12 @@ Metric names: `air_temperature` (°C), `feels_like` (°C), `humidity` (%), `pres
 
 `condition` enum: `sunny`, `sunny_dusty`, `overcast`, `dust_storm`, `sandstorm`, `night_clear`, `fog`, `rain`.
 
+This snapshot is **live**: the simulator rewrites it every 5 s from the current weather state.
+
 ### 5.2 `GET /environment/history`
+
+**Live.** Reads the `env_samples` time series the engine appends every tick; the seeded demo curve is
+returned only before the engine has produced its first sample.
 
 **Query params**
 
@@ -426,9 +430,13 @@ Metric names: `air_temperature` (°C), `feels_like` (°C), `humidity` (%), `pres
 | `from` | ISO 8601 | now − 6h | Start of range |
 | `to` | ISO 8601 | now | End of range |
 | `metrics` | csv | all | e.g. `air_temperature,humidity` |
-| `interval` | string | `auto` | `1m`, `5m`, `15m`, `1h`, `auto` |
+| `interval` | string | `auto` | Bucket width: `1m`, `5m`, `15m`, `1h`, `1d`, `auto` (≈60 points over the range) |
 | `limit` | int | 50 | Max points returned |
 | `offset` | int | 0 | |
+
+**Downsampling.** Samples are aggregated per bucket using the **mean** of each metric; the bucket timestamp is
+the start of the bucket. This means `?interval=1h` over a 6 h range returns 6 points, whatever the tick rate.
+Counts (`satellites`) are rounded to integers.
 
 **Response `200`**
 
@@ -455,7 +463,8 @@ Each item carries exactly the keys listed in `metrics`; the unit of every column
 
 ### 5.3 `GET /environment/forecast`
 
-Mock forecast; later replaced by a real source with the same shape.
+**Generated live** from the simulator's current state and the active scenario — it is not a stored file.
+Switching to `storm` or raising `POST /system/heat` immediately changes the outlook.
 
 **Query params:** `hours` (int, default `24`, max `72`).
 
@@ -465,16 +474,19 @@ Mock forecast; later replaced by a real source with the same shape.
 {
   "generated_at": "2026-12-03T10:15:00Z",
   "hours": 24,
-  "source": "mock_model_v0",
+  "source": "simulation",
   "confidence": "low",
+  "basis": { "heat_offset_c": 4.0, "storm_intensity": 0.7, "wind_speed_mps": 26.4 },
   "items": [
     {
       "timestamp": "2026-12-03T12:00:00Z",
-      "condition": "sunny_dusty",
-      "air_temperature": 44.0,
-      "humidity": 9,
-      "wind_speed": 21.0,
-      "wind_gust": 28.5
+      "condition": "dust_storm",
+      "air_temperature": 40.1,
+      "humidity": 11.4,
+      "wind_speed": 24.3,
+      "wind_gust": 32.8,
+      "dust_concentration": 780,
+      "uv_index": 9.4
     }
   ],
   "total": 24,
@@ -748,12 +760,17 @@ Route `status` enum: `planned`, `active`, `completed`, `aborted`. Leg `status` e
 
 ### 8.1 `GET /devices`
 
+Single technical inventory: sensors, camp systems **and the assistant robots**.
+Robot records are merged in, so the frontend has one device screen. Assistant robots additionally carry
+`role`, `mode`, `following_explorer`, `distance_to_explorer_m`, `cargo`, `distance_to_camp_m` and `position`.
+
 **Query params**
 
 | Param | Type | Default | Description |
 |---|---|---|---|
 | `type` | csv | all | `weather_station`, `health_monitor`, `gps_tracker`, `assistant_robot`, `camp_system`, `equipment` |
 | `status` | csv | all | `online`, `degraded`, `offline`, `maintenance` |
+| `role` | csv | all | Restrict to robots by role: `transport_mule`, `patrol`, `recon_drone` |
 | `limit` / `offset` | int | 50 / 0 | |
 
 **Response `200`** — see `Device` model (§3.2)
@@ -794,32 +811,7 @@ Route `status` enum: `planned`, `active`, `completed`, `aborted`. Leg `status` e
 }
 ```
 
-### 8.2 `GET /devices/{device_id}`
-
-**Response `200`** — as `Device`, plus `capabilities` and `metrics` list it can report.
-
-```json
-{
-  "id": "dev-robot-01",
-  "name": "Assistant Robot Atlas",
-  "type": "assistant_robot",
-  "model": "MockRover v1",
-  "location": { "lat": -24.4801, "lon": 15.2275, "description": "yard" },
-  "status": "degraded",
-  "battery": { "level": 31, "unit": "%", "charging": true },
-  "connection": "weak",
-  "firmware": "0.9.0-mock",
-  "last_seen": "2026-12-03T10:14:47Z",
-  "registered_at": "2026-11-28T09:10:00Z",
-  "capabilities": ["navigation", "cargo_transport", "camera"],
-  "metrics": ["battery_level", "position", "heading", "cargo_weight"],
-  "notes": "Left wheel motor running hot."
-}
-```
-
-**Status codes:** `200`, `404`.
-
-### 8.3 `GET /devices/{device_id}/status`
+### 8.2 `GET /devices/{device_id}/status`
 
 Lightweight polling endpoint for the devices page.
 
@@ -840,9 +832,13 @@ Lightweight polling endpoint for the devices page.
 }
 ```
 
-### 8.4 `GET /devices/{device_id}/telemetry`
+### 8.3 `GET /devices/{device_id}/telemetry`
 
 **Query params:** `metrics` (csv, default all), `from`, `to`, `interval`, `limit`, `offset`.
+
+**Live sources.** Three devices are backed by a simulator stream and return real samples: `dev-ws-01`
+(environment), `dev-hm-01` (health), `dev-gps-01` (location). Devices without a stream (`dev-camp-*`,
+`dev-robot-*`) keep the seeded demo telemetry.
 
 **Response `200`**
 
@@ -873,108 +869,45 @@ Same history shape as environment/health so one frontend chart component serves 
 
 ## 9. Robots
 
+Robots are devices: list and inspect them through `GET /devices` (with `type=assistant_robot` or
+`role=transport_mule`). This module keeps only what is robot-specific — the position trail and the
+life-saving auto-return.
+
 The expedition carries two kinds of assistant robots: a **transport mule** following the explorer with the cargo,
 and **patrol robots** circling the camp with specific sensors (wildlife detection, perimeter). The mule's
 auto-return to camp or to the helipad is the life-saving function named in the subject.
 
-### 9.1 `GET /robots`
+### 9.1 `GET /robots/{robot_id}/position`
 
-**Query params:** `role` (csv: `transport_mule`, `patrol`, `recon_drone`), `status` (csv), `limit`, `offset`.
+Trail of one robot, written by the simulator **every 10 s** (same cadence as the explorer's
+`/location/history`). Each robot has its own series; `subject` is the robot ID.
 
-**Response `200`**
+**Query params:** `from`, `to`, `limit` (default 200), `offset`.
 
 ```json
 {
+  "from": "2026-12-03T22:20:00Z",
+  "to": "2026-12-03T22:52:51Z",
   "items": [
     {
-      "id": "dev-robot-01",
-      "name": "Transport mule QrX16",
-      "role": "transport_mule",
-      "model": "MockRover v1",
-      "status": "degraded",
-      "connection": "weak",
-      "battery": { "level": 31, "unit": "%", "charging": true },
-      "position": { "lat": -24.74199, "lon": 15.368591, "altitude_m": 611.0, "accuracy_m": 3.0, "timestamp": "2026-12-03T10:14:47Z" },
-      "following_explorer": true,
-      "distance_to_explorer_m": 14.2,
-      "cargo": { "mass_kg": 18.4, "items": 6 },
-      "mode": "follow",
-      "last_seen": "2026-12-03T10:14:47Z"
-    },
-    {
-      "id": "dev-robot-02",
-      "name": "Perimeter patrol CH2019",
-      "role": "patrol",
-      "model": "MockPatrol v1",
-      "status": "online",
-      "connection": "connected",
-      "battery": { "level": 72, "unit": "%", "charging": false },
-      "position": { "lat": -24.72799, "lon": 15.342991, "altitude_m": 607.5, "accuracy_m": 2.5, "timestamp": "2026-12-03T10:15:00Z" },
-      "following_explorer": false,
-      "distance_to_explorer_m": null,
-      "cargo": null,
-      "mode": "perimeter_patrol",
-      "last_seen": "2026-12-03T10:15:00Z"
+      "timestamp": "2026-12-03T22:52:41Z",
+      "lat": -24.727554,
+      "lon": 15.342735,
+      "altitude_m": 611.0,
+      "heading_deg": 118.5,
+      "distance_to_camp_m": 39,
+      "battery_percent": 85.7
     }
   ],
-  "total": 2,
-  "limit": 50,
+  "total": 6,
+  "limit": 200,
   "offset": 0
-}
-```
-
-`role` enum: `transport_mule`, `patrol`, `recon_drone`. `mode` enum: `idle`, `follow`, `perimeter_patrol`,
-`returning`, `manual`, `error`.
-
-### 9.2 `GET /robots/{robot_id}`
-
-Robot detail, plus `sensors`, `capabilities` and `rescue_targets`.
-
-```json
-{
-  "id": "dev-robot-01",
-  "name": "Transport mule QrX16",
-  "role": "transport_mule",
-  "model": "MockRover v1",
-  "status": "degraded",
-  "connection": "weak",
-  "battery": { "level": 31, "unit": "%", "charging": true },
-  "position": { "lat": -24.74199, "lon": 15.368591, "altitude_m": 611.0, "accuracy_m": 3.0, "timestamp": "2026-12-03T10:14:47Z" },
-  "following_explorer": true,
-  "distance_to_explorer_m": 14.2,
-  "cargo": { "mass_kg": 18.4, "items": 6 },
-  "mode": "follow",
-  "last_seen": "2026-12-03T10:14:47Z",
-  "capabilities": ["autonomous_navigation", "cargo_transport", "explorer_return", "camera"],
-  "sensors": ["camera", "wheel_temperature", "imu", "gps"],
-  "rescue_targets": ["camp", "helipad"],
-  "notes": "Left wheel motor running hot."
 }
 ```
 
 **Status codes:** `200`, `404`.
 
-### 9.3 `GET /robots/{robot_id}/status`
-
-Same as `GET /devices/{device_id}/status` but for robots; kept separate because robots have a `mode`.
-
-```json
-{
-  "robot_id": "dev-robot-01",
-  "status": "degraded",
-  "mode": "follow",
-  "connection": "weak",
-  "battery": { "level": 31, "unit": "%", "charging": true },
-  "signal_strength_dbm": -78,
-  "uptime_seconds": 34120,
-  "last_seen": "2026-12-03T10:14:47Z",
-  "issues": [
-    { "code": "motor_overheat", "severity": "warning", "message": "Left wheel motor temperature above limit.", "since": "2026-12-03T09:40:00Z" }
-  ]
-}
-```
-
-### 9.4 `GET /robots/{robot_id}/rescue`
+### 9.2 `GET /robots/{robot_id}/rescue`
 
 Current state of the auto-return function, polled by the safety screen.
 
@@ -996,7 +929,7 @@ Current state of the auto-return function, polled by the safety screen.
 
 **Status codes:** `200`, `404`.
 
-### 9.5 `POST /robots/{robot_id}/rescue`
+### 9.3 `POST /robots/{robot_id}/rescue`
 
 Orders the mule to bring the explorer back. Returns `202` — the return is asynchronous.
 
@@ -1028,6 +961,126 @@ Orders the mule to bring the explorer back. Returns `202` — the return is asyn
 ```
 
 **Status codes:** `202`, `400` (unsupported target), `404`, `409` (rescue already in progress or robot unavailable).
+
+---
+
+## 9A. Map
+
+One call returns every layer the map page must draw. Pins share a `kind` so the frontend can style them
+generically: `habitat`, `infrastructure`, `helipad`, `robot`, `explorer`, `waypoint`, `alert`.
+
+### 9A.1 `GET /map`
+
+Everything the map page draws, in one call: points of interest, robots, explorer, planned route and active
+alerts. **Every coordinate is read live from the store**, so the response reflects whatever the simulator last
+wrote. Fixed POIs come from `camp/infrastructure`, so a status change or a new POI appears automatically.
+
+Every pin shares `id`, `name`, `kind`, `lat`, `lon`; the remaining fields are kind-specific.
+
+**Query params:** none.
+
+**Response `200`**
+
+```json
+{
+  "center": { "lat": -24.727390, "lon": 15.342391, "zoom": 13 },
+  "bounds": { "north": -24.715000, "south": -24.747000, "east": 15.373000, "west": 15.336000 },
+  "tiles": { "provider": "osm", "attribution": "© OpenStreetMap contributors" },
+  "layers": ["habitat", "infrastructure", "robots", "explorer", "route", "alerts"],
+  "counts": {
+    "habitat": 2, "infrastructure": 7, "helipad": 1, "robots": 2,
+    "explorer": 1, "waypoints": 5, "alerts": 4, "moving_alerts": 1
+  },
+  "habitat": [
+    { "id": "infra-08", "name": "Habitat", "kind": "habitat", "lat": -24.727390, "lon": 15.342391,
+      "type": "shelter", "status": "online", "description": "habitat", "distance_to_camp_m": 0 }
+  ],
+  "infrastructure": [
+    { "id": "infra-09", "name": "Water station", "kind": "infrastructure", "lat": -24.727150, "lon": 15.342800,
+      "type": "water_pump", "status": "online", "description": "water_station", "distance_to_camp_m": 38 },
+    { "id": "infra-01", "name": "Solar array A", "kind": "infrastructure", "lat": -24.727090, "lon": 15.342691,
+      "type": "solar_array", "status": "online", "description": "south_rack", "distance_to_camp_m": 44 }
+  ],
+  "helipad": [
+    { "id": "infra-07", "name": "Helisurface", "kind": "helipad", "lat": -24.732090, "lon": 15.340891,
+      "type": "helipad", "status": "online", "description": "helipad", "distance_to_camp_m": 540 }
+  ],
+  "robots": [
+    { "id": "dev-robot-01", "name": "Transport mule QrX16", "kind": "robot",
+      "lat": -24.727566, "lon": 15.342762,
+      "role": "transport_mule", "status": "degraded", "mode": "follow", "heading_deg": 118.5,
+      "battery_percent": 83.5, "distance_to_camp_m": 41, "following_explorer": true,
+      "last_seen": "2026-12-03T23:02:40Z" },
+    { "id": "dev-robot-02", "name": "Perimeter patrol CH2019", "kind": "robot",
+      "lat": -24.727100, "lon": 15.342980,
+      "role": "patrol", "status": "online", "mode": "perimeter_patrol", "heading_deg": 62.0,
+      "battery_percent": 71.2, "distance_to_camp_m": 66, "following_explorer": false,
+      "last_seen": "2026-12-03T23:02:40Z" }
+  ],
+  "explorer": {
+    "id": "explorer", "name": "Explorer", "kind": "explorer",
+    "lat": -24.727568, "lon": 15.342749, "heading_deg": 118.5, "speed_mps": 1.05,
+    "accuracy_m": 4.3, "altitude_m": 607.6, "fix": "3d", "satellites": 9,
+    "distance_to_camp_m": 41, "on_route": true, "timestamp": "2026-12-03T23:02:40Z"
+  },
+  "route": {
+    "id": "route-01", "name": "Day 4 traverse", "status": "active",
+    "progress_percent": 1, "completed_distance_m": 41, "total_distance_m": 6169,
+    "polyline": [
+      [15.342391, -24.727390], [15.355191, -24.733690], [15.364091, -24.738790],
+      [15.368191, -24.742090], [15.342391, -24.727390]
+    ],
+    "waypoints": [
+      { "id": "wp-01", "name": "Base Camp", "kind": "waypoint", "lat": -24.727390, "lon": 15.342391,
+        "reached": true, "reached_at": "2026-12-03T06:00:00Z" }
+    ]
+  },
+  "alerts": [
+    { "id": "alert-0009", "name": "Dangerous wind gusts", "kind": "alert",
+      "lat": -24.799509, "lon": 15.305185,
+      "category": "environment", "severity": "critical", "status": "active",
+      "message": "Storm cell 8700 m from camp, gust 34.0 m/s.",
+      "accuracy_m": 2500, "description": "storm cell center", "distance_to_camp_m": 8700,
+      "triggered_at": "2026-12-03T23:03:12Z", "updated_at": "2026-12-03T23:04:42Z",
+      "moving": true,
+      "track": [
+        { "at": "2026-12-03T23:03:12Z", "lat": -24.800284, "lon": 15.304929 },
+        { "at": "2026-12-03T23:04:42Z", "lat": -24.799509, "lon": 15.305185 }
+      ] }
+  ],
+  "generated_at": "2026-12-03T23:02:40Z"
+}
+```
+
+**Notes**
+
+- `route.polyline` is GeoJSON-ordered `[lon, lat]` pairs, ready to hand to Leaflet/MapLibre. Pins use
+  `lat`/`lon` keys for readability.
+- Alerts with a `track` are the **moving** ones (storm cell, wildlife). `moving: false` and an empty `track`
+  mean a static event such as the water reserve.
+- `counts` exists so the legend can render without iterating every layer.
+- Explorer and robot **trails** are deliberately not included; use `GET /location/history` and
+  `GET /robots/{robot_id}/position` when a track layer is enabled.
+
+### 9A.2 `GET /map/contacts`
+
+**Query params:** `role` (csv: `mission_control`, `air_support`, `logistics`), `limit`, `offset`.
+
+```json
+{
+  "items": [
+    { "id": "contact-hq", "name": "Star Command HQ", "role": "mission_control", "organisation": "I.D.E.E.",
+      "channel": "hf_radio", "frequency": "14.290 MHz",
+      "position": { "lat": -22.559400, "lon": 17.083200, "altitude_m": 1700, "description": "Windhoek, Namibia" },
+      "status": "reachable", "last_contact_at": "2026-12-03T10:00:04Z", "notes": "Hourly status report at :00." }
+  ],
+  "total": 3,
+  "limit": 50,
+  "offset": 0
+}
+```
+
+`status` enum: `reachable`, `standby`, `unreachable`.
 
 ---
 
@@ -1118,33 +1171,7 @@ Shortcut for the global banner and the badge counter. No pagination (max 20 item
 }
 ```
 
-### 10.3 `GET /alerts/{alert_id}`
-
-**Response `200`** — full `Alert` object (see §3.3), plus a `timeline`:
-
-```json
-{
-  "id": "alert-0007",
-  "category": "health",
-  "severity": "critical",
-  "status": "active",
-  "title": "Heart rate above safe threshold",
-  "message": "Heart rate has stayed above 158 bpm for 4 minutes.",
-  "source": { "type": "device", "id": "dev-hm-01", "name": "Health Monitor" },
-  "position": { "lat": -24.738790, "lon": 15.364091, "accuracy_m": 4.5, "description": "dune shoulder, explorer position" },
-  "triggered_at": "2026-12-03T10:12:30Z",
-  "acknowledged": { "at": null, "by": null, "note": null },
-  "resolved_at": null,
-  "data": { "heart_rate": 158, "unit": "bpm" },
-  "timeline": [
-    { "event": "triggered", "at": "2026-12-03T10:12:30Z", "by": "system" }
-  ]
-}
-```
-
-**Status codes:** `200`, `404`.
-
-### 10.4 `PATCH /alerts/{alert_id}/acknowledge`
+### 10.3 `PATCH /alerts/{alert_id}/acknowledge`
 
 **Request body**
 
@@ -1388,6 +1415,8 @@ Mission `status` enum: `planned`, `active`, `completed`, `aborted`.
 
 ### 12.2 `GET /missions/tasks`
 
+There is **no detail endpoint**: each task carries its `history` array.
+
 **Query params:** `status` (csv), `priority` (csv), `overdue` (bool), `limit`, `offset`.
 
 **Response `200`**
@@ -1417,35 +1446,7 @@ Mission `status` enum: `planned`, `active`, `completed`, `aborted`.
 }
 ```
 
-### 12.3 `GET /missions/tasks/{task_id}`
-
-Same object as list item, plus `history`:
-
-```json
-{
-  "id": "task-03",
-  "mission_id": "mission-01",
-  "title": "Repair solar array cable",
-  "description": "Replace damaged MC4 connector on array B.",
-  "status": "in_progress",
-  "priority": "high",
-  "assignee": "explorer",
-  "progress": 40,
-  "due_at": "2026-12-03T16:00:00Z",
-  "created_at": "2026-12-02T18:20:00Z",
-  "updated_at": "2026-12-03T09:45:00Z",
-  "tags": ["maintenance", "energy"],
-  "notes": "Cable run along the northern rack.",
-  "history": [
-    { "at": "2026-12-02T18:20:00Z", "event": "created", "by": "explorer" },
-    { "at": "2026-12-03T09:45:00Z", "event": "status_changed", "from": "pending", "to": "in_progress", "by": "explorer" }
-  ]
-}
-```
-
-**Status codes:** `200`, `404`.
-
-### 12.4 `PATCH /missions/tasks/{task_id}`
+### 12.3 `PATCH /missions/tasks/{task_id}`
 
 Partial update. All fields optional; only sent fields change.
 
@@ -1563,6 +1564,9 @@ the body only carries an optional note.
 
 ### 14.1 `GET /checklists`
 
+There is **no detail endpoint**: every checklist in the list carries its full `items` array, so the UI can
+render and toggle without a second call.
+
 **Query params:** `type` (csv: `pre_departure`, `arrival`, `daily`, `emergency`), `status` (csv), `limit`, `offset`.
 
 **Response `200`**
@@ -1585,34 +1589,7 @@ the body only carries an optional note.
 }
 ```
 
-### 14.2 `GET /checklists/{checklist_id}`
-
-**Response `200`**
-
-```json
-{
-  "id": "cl-pre-departure",
-  "type": "pre_departure",
-  "title": "Pre-departure checks",
-  "status": "in_progress",
-  "progress": { "completed": 4, "total": 7 },
-  "updated_at": "2026-12-03T08:10:00Z",
-  "items": [
-    { "id": "cl-pre-departure-1", "label": "Check tyre pressure", "done": true, "required": true, "done_at": "2026-12-03T07:50:00Z", "note": null },
-    { "id": "cl-pre-departure-2", "label": "Charge satellite phone", "done": true, "required": true, "done_at": "2026-12-03T07:55:00Z", "note": null },
-    { "id": "cl-pre-departure-3", "label": "Fill water jerrycans", "done": true, "required": true, "done_at": "2026-12-03T08:10:00Z", "note": null },
-    { "id": "cl-pre-departure-4", "label": "Pack dust goggles", "done": false, "required": true, "done_at": null, "note": null },
-    { "id": "cl-pre-departure-5", "label": "Test emergency beacon", "done": false, "required": true, "done_at": null, "note": null },
-    { "id": "cl-pre-departure-6", "label": "Download offline maps", "done": false, "required": false, "done_at": null, "note": null },
-    { "id": "cl-pre-departure-7", "label": "Log planned route", "done": false, "required": false, "done_at": null, "note": null }
-  ]
-}
-```
-
-`status` enum: `not_started`, `in_progress`, `completed`. Derived from items: all done → `completed`,
-none done → `not_started`.
-
-### 14.3 `PATCH /checklists/{checklist_id}/items/{item_id}`
+### 14.2 `PATCH /checklists/{checklist_id}/items/{item_id}`
 
 **Request body**
 
@@ -1651,256 +1628,46 @@ without a second call:
 
 ---
 
-## 15. System (development only)
+## 15. System — simulation control (development only)
 
-Present because the backend already exposes a simulation layer (`app/api/simulation.py`). The frontend only
-needs these for the demo controls. They can be removed in production without affecting other modules.
+These endpoints drive the simulator. Without them the demo shows a plausible picture; with them the jury can
+see the system react. The engine runs inside the API process, ticks every `tick_seconds` (5 s) and writes a GPS
+sample every `gps_tick_seconds` (10 s). All data goes to MongoDB when `MONGO_URL` is set.
 
 ### 15.1 `GET /system/health`
 
 ```json
-{ "status": "ok", "simulation": "running", "scenario": "normal", "speed": 1.0, "updated_at": "2026-12-03T10:15:00Z" }
+{
+  "status": "ok",
+  "simulation": "running",
+  "scenario": "normal",
+  "speed": 1.0,
+  "tick_seconds": 5.0,
+  "gps_tick_seconds": 10.0,
+  "ticks": 412,
+  "gps_samples": 206,
+  "started_at": "2026-12-03T22:41:50Z",
+  "updated_at": "2026-12-03T23:02:40Z",
+  "engine_running": true,
+  "tick_count": 412
+}
 ```
 
 ### 15.2 `GET /system/scenario` / `POST /system/scenario`
 
 `POST` body: `{ "scenario": "storm", "speed": 1.0 }` — scenario enum: `normal`, `heatstroke`, `storm`.
-Response `202` with the state object above. Out of scope for MVP; listed for completeness.
+Returns `202` with the scenario state.
 
----
+### 15.3 `PATCH /system/speed`
 
-## 16. Error format
+`PATCH` body: `{ "speed": 10 }` — 1× to 60×. Speed only changes how fast the simulated clock advances, never the
+API cadence.
 
-FastAPI exceptions are normalized to a single envelope:
+### 15.4 `POST /system/storm?intensity=0.8`
 
-```json
-{
-  "error": {
-    "code": "not_found",
-    "message": "Device 'dev-xyz' does not exist.",
-    "details": { "resource": "device", "id": "dev-xyz" }
-  },
-  "request_id": "7f3c1e2a-9b1d-4c2e-8a77-1d2c3b4e5f60",
-  "timestamp": "2026-12-03T10:15:00Z"
-}
-```
+Pushes wind and dust immediately instead of waiting for the drift. `0` = clear, `1` = full dust storm.
+The storm has a **centre** that moves downwind, which is the position the frontend pins on the map.
 
-`code` enum: `bad_request`, `validation_error`, `not_found`, `conflict`, `internal_error`, `unavailable`.
+### 15.5 `POST /system/heat?offset_c=8`
 
-Validation example (FastAPI default merged into the envelope):
-
-```json
-{
-  "error": {
-    "code": "validation_error",
-    "message": "Query parameter 'interval' must be one of: 1m, 5m, 15m, 1h, auto.",
-    "details": { "loc": ["query", "interval"] }
-  },
-  "request_id": "7f3c1e2a-9b1d-4c2e-8a77-1d2c3b4e5f60",
-  "timestamp": "2026-12-03T10:15:00Z"
-}
-```
-
----
-
-## 17. Enums reference
-
-| Enum | Values |
-|---|---|
-| `scenario` | `normal`, `heatstroke`, `storm` |
-| `device.type` | `weather_station`, `health_monitor`, `gps_tracker`, `assistant_robot`, `camp_system`, `equipment` |
-| `device.status` | `online`, `degraded`, `offline`, `maintenance` |
-| `connection` | `connected`, `weak`, `disconnected` |
-| `measurement.quality` | `ok`, `suspect`, `missing` |
-| `measurement.status` | `normal`, `low`, `high`, `critical_low`, `critical_high` |
-| `overall_status` | `nominal`, `warning`, `critical` |
-| `alert.severity` | `info`, `warning`, `critical` |
-| `alert.status` | `active`, `acknowledged`, `resolved` |
-| `alert.category` | `environment`, `health`, `location`, `device`, `camp`, `mission`, `wildlife`, `security` |
-| `health.level` | `nominal`, `elevated`, `high_risk`, `critical` |
-| `activity` | `resting`, `walking`, `heavy_lifting`, `driving`, `sleeping`, `unknown` |
-| `condition` | `sunny`, `sunny_dusty`, `overcast`, `dust_storm`, `sandstorm`, `night_clear`, `fog`, `rain` |
-| `gps.fix` | `none`, `2d`, `3d`, `dgps` |
-| `route.status` / `leg.status` | `planned`, `active`, `completed`, `aborted` |
-| `mission.status` | `planned`, `active`, `completed`, `aborted` |
-| `task.status` | `pending`, `in_progress`, `blocked`, `completed`, `cancelled` |
-| `task.priority` | `low`, `medium`, `high`, `critical` |
-| `checklist.type` | `pre_departure`, `arrival`, `daily`, `emergency` |
-| `checklist.status` | `not_started`, `in_progress`, `completed` |
-| `infrastructure.type` | `solar_array`, `wind_turbine`, `water_pump`, `generator`, `communication`, `shelter`, `sensor_mast`, `helipad` |
-| `equipment.status` | `ready`, `low_battery`, `faulty`, `in_use` |
-| `sortie` | `short`, `long`, `emergency` |
-| `robot.role` | `transport_mule`, `patrol`, `recon_drone` |
-| `robot.mode` | `idle`, `follow`, `perimeter_patrol`, `returning`, `manual`, `error` |
-| `rescue.state` | `idle`, `requested`, `returning`, `arrived`, `failed` |
-| `rescue.target` | `camp`, `helipad` |
-| `checkin.kind` | `ok`, `help` |
-| `responsiveness` | `prompt`, `slow`, `no_response` |
-| `hq.report.status` | `queued`, `sent`, `failed` |
-| `hq.report.channel` | `satellite`, `hf_radio`, `beacon` |
-
----
-
-## 18. Mock data implementation
-
-The backend serves mock responses by mirroring this document:
-
-```text
-backend/app/mock/v1/
-├── dashboard.json
-├── environment/
-│   ├── current.json
-│   ├── history.json
-│   └── forecast.json
-├── health/
-│   ├── current.json
-│   ├── history.json
-│   ├── vigilance.json
-│   ├── activity.json
-│   └── status.json
-├── location/
-│   ├── current.json
-│   ├── history.json
-│   └── route.json
-├── devices.json                  # list (+ per-device files under devices/)
-├── devices/
-│   ├── dev-ws-01.json
-│   ├── dev-ws-01.status.json
-│   ├── dev-ws-01.telemetry.json
-│   └── ...
-├── alerts.json
-├── alerts/
-│   └── timeline.json
-├── camp/
-│   ├── overview.json
-│   ├── water.json
-│   ├── energy.json
-│   ├── infrastructure.json
-│   ├── equipment.json
-│   └── equipment/readiness.json
-├── robots.json
-├── robots/
-│   ├── dev-robot-01.status.json
-│   └── dev-robot-02.status.json
-├── health/
-│   └── vigilance.json
-├── hq/
-│   └── reports.json
-├── missions/
-│   ├── current.json
-│   ├── tasks.json
-│   └── tasks/history.json
-├── checklists/
-│   ├── index.json
-│   ├── cl-pre-departure.json
-│   ├── cl-arrival.json
-│   └── cl-daily.json
-└── system/
-    ├── health.json
-    └── scenario.json
-```
-
-Each resource has **one** source file: the list is the storage, and detail endpoints look the item up in it so a
-`PATCH` is visible everywhere at once. Only per-device `status` / `telemetry` files are keyed by ID.
-
-Rules for mock mode:
-
-1. Path parameters are ignored for lookup, but `404` is still returned for IDs outside the mock set —
-   so the frontend must handle `404` from day one.
-2. If `PATCH` endpoints are not yet implemented, they return `501 Not Implemented` with the standard error
-   envelope and code `unavailable`. The frontend should be written against the documented `200` shape anyway.
-3. `generated_at` / `timestamp` values are refreshed server-side at response time so charts and
-   "last updated" labels stay plausible. Frontend must never hard-code dates.
-4. Swapping mock → simulation engine requires no frontend change: same paths, same shapes.
-
-OpenAPI docs are generated by FastAPI at `/docs` and `/openapi.json`; they are the source of truth for
-validation.
-
----
-
-## 19. Recommended MVP subset
-
-Ship these first — they cover every priority-1 screen in `README.md`:
-
-| # | Endpoint | Screen |
-|---|---|---|
-| 1 | `GET /dashboard` | Home |
-| 2 | `GET /environment/current` | Weather card |
-| 3 | `GET /health/current` | Health card |
-| 4 | `GET /health/status` | Health banner |
-| 5 | `GET /location/current` | Map position |
-| 6 | `GET /location/route` | Map route |
-| 7 | `GET /devices` | Devices list |
-| 8 | `GET /alerts/active` | Global banner + badge |
-| 9 | `GET /alerts` | Alerts page |
-| 10 | `PATCH /alerts/{alert_id}/acknowledge` | Alerts page action |
-| 11 | `GET /health/vigilance` | Life remote-assistance banner (subject's third challenge) |
-| 12 | `GET /camp/equipment/readiness` | "Do I have everything?" screen |
-| 13 | `GET /robots` + `POST /robots/{id}/rescue` | Robots page and panic button |
-
-Phase 2 (priority-2 features): `/camp/*`, `/missions/*`, `/checklists/*`.
-Phase 3: history endpoints, `/devices/{id}/telemetry`, `/environment/forecast`, `/hq/reports`, `/system/*`.
-Phase 4: WebSocket `/ws/live`.
-
----
-
-## 20. Example frontend integration flow
-
-```text
-1. App boot
-   GET /dashboard
-     -> render home tiles; keep `generated_at` for the "updated Xs ago" label.
-2. Every 10 s (REST polling, MVP)
-   GET /dashboard
-   GET /alerts/active      -> update badge; show banner if critical_count > 0
-   Stop polling when the tab is hidden (visibilitychange).
-3. User opens Health page
-   GET /health/current
-   GET /health/status
-   GET /health/history?metrics=heart_rate,spo2&interval=15m   -> chart
-   Every 5 s on this page only: GET /health/current
-4. User opens Alerts page
-   GET /alerts?status=active&limit=20
-   On "Acknowledge": PATCH /alerts/{id}/acknowledge { "note": "..." }
-     -> replace the row with the returned object (no refetch needed)
-   Re-fetch /alerts/active to refresh the badge.
-4b. Safety strip (always visible), every 15 s
-   GET /health/vigilance   -> show the check-in countdown; if level != nominal, show the
-                              "I am OK" button, which POSTs /health/checkins { "kind": "ok" }
-   GET /robots/dev-robot-01/rescue  -> show the "return to camp" button, which POSTs
-                              /robots/dev-robot-01/rescue { "target": "camp" }
-5. User opens Devices page
-   GET /devices
-   On card tap: GET /devices/{id} + GET /devices/{id}/status
-   Every 5 s while the detail panel is open: GET /devices/{id}/status
-6. User opens Checklist page
-   GET /checklists
-   GET /checklists/{id}
-   On checkbox: PATCH /checklists/{id}/items/{item_id} { "done": true }
-     -> use returned `item` + `checklist.progress` to update the UI locally.
-7. Error handling
-   - 404 on a detail route -> "Device/alert no longer available", back to list.
-   - 409 on acknowledge -> alert already handled; refetch list quietly.
-   - 503 / network error -> keep last known data, show a non-blocking "offline" chip,
-     retry with backoff after 5 s, 10 s, 30 s.
-8. Live (later)
-   Connect to /ws/live; messages reuse the same JSON objects:
-   { "type": "environment.update", "data": { ... } }
-   { "type": "alert.created",     "data": { ... } }
-   On reconnect, re-fetch /dashboard to resync.
-```
-
----
-
-## 21. Open questions
-
-| # | Question | Default if unanswered |
-|---|---|---|
-| 1 | Explorer identity: hard-coded single explorer or `/explorers` resource? | Single hard-coded explorer `exp-01` |
-| 2 | Should `PATCH` endpoints return `200` with body or `204`? | `200` with the updated resource |
-| 3 | Timezone for display (Windhoek vs UTC)? | Frontend converts; API is always UTC |
-| 4 | Units metric-only or also imperial? | Metric only |
-| 5 | Alert acknowledgement multi-user? | Single user `explorer` |
-| 6 | Rescue target selectable by the explorer, or automatic (camp by day, helipad for medical emergencies)? | Selectable; frontend offers both |
-| 7 | Check-in interval fixed or adaptive to activity/fatigue? | Fixed 60 min in the mock |
-| 8 | HQ report period and channel priority? | Hourly, satellite first |
+Adds °C to the diurnal temperature curve (`-15` to `+20`).

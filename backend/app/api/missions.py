@@ -49,8 +49,10 @@ def list_tasks(
     now = to_iso(utcnow())
 
     payload = store.get("missions/tasks")
+    history = store.get("missions/tasks/history") or {}
     items = [
-        item
+        # No detail endpoint: every task carries its full history here.
+        {**item, "history": history.get(item["id"], [])}
         for item in payload["items"]
         if params.matches(item["status"], statuses)
         and params.matches(item["priority"], priorities)
@@ -67,13 +69,6 @@ def list_tasks(
     payload["items"], payload["total"] = params.page(items, limit, offset)
     payload["limit"], payload["offset"] = limit, offset
     return payload
-
-
-@router.get("/tasks/{task_id}", summary="Task details")
-def get_task(task_id: str) -> Any:
-    task = _find_task(task_id)
-    history = (store.get("missions/tasks/history") or {}).get(task_id, [])
-    return {**task, "history": history}
 
 
 @router.patch("/tasks/{task_id}", summary="Update a task")

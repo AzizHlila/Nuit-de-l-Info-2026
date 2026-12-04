@@ -1,0 +1,11 @@
+{
+  "center": { "lat": -24.727390, "lon": 15.342391, "zoom": 13 },
+  "bounds": {
+    "north": -24.720000,
+    "south": -24.750000,
+    "east": 15.380000,
+    "west": 15.330000
+  },
+  "tiles": { "provider": "osm", "attribution": "© OpenStreetMap contributors" },
+  "layers": ["habitat", "infrastructure", "robots", "explorer", "route", "alerts"]
+}

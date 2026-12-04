@@ -99,11 +99,6 @@ def get_active() -> Any:
     }
 
 
-@router.get("/{alert_id}", summary="Alert details")
-def get_alert(alert_id: str) -> Any:
-    return _load_alert(alert_id)
-
-
 @router.patch("/{alert_id}/acknowledge", summary="Acknowledge an alert")
 def acknowledge_alert(
     alert_id: str,

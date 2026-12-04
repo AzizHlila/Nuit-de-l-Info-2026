@@ -11,10 +11,13 @@ from app.services import params, series
 from app.services.errors import bad_request
 from app.services.history import shape_history
 from app.services.store import store
+from app.services.timeutil import utcnow
+from app.simulation.devices.forecast import build_forecast
+from app.simulation.engine import engine
 
 router = APIRouter(prefix="/environment", tags=["environment"])
 
-INTERVALS = ("1m", "5m", "15m", "1h", "auto")
+INTERVALS = ("1m", "5m", "15m", "1h", "1d", "auto")
 
 
 @router.get("/current", summary="Latest environment readings")
@@ -66,12 +69,12 @@ def get_history(
 
 @router.get("/forecast", summary="Short-term environment forecast")
 def get_forecast(hours: int = Query(24, ge=1, le=72, description="Forecast horizon.")) -> Any:
-    """The dataset holds 24 hourly points; longer horizons wrap around it."""
-    payload = store.get("environment/forecast")
-    base = payload["items"]
-    payload["items"] = [base[index % len(base)] for index in range(hours)]
-    payload["hours"] = hours
-    payload["total"] = hours
-    payload["limit"] = hours
-    payload["offset"] = 0
-    return payload
+    """Rebuilt from the live weather state, so it reacts to scenarios and heat."""
+    return build_forecast(
+        utcnow(),
+        heat_offset=engine.weather.heat_offset,
+        storm_intensity=engine.weather.storm_intensity,
+        wind_speed=engine.weather.wind_speed,
+        dust=engine.weather.dust,
+        hours=hours,
+    )
