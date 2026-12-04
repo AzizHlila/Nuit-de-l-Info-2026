@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/nav_graph" app:startDestination="@id/navigation_command">
+    <fragment android:id="@+id/navigation_command" android:name="com.namib.explorer.ui.starcommand.StarCommandFragment" android:label="@string/star_command" />
+    <fragment android:id="@+id/navigation_protocols" android:name="com.namib.explorer.ui.protocols.ProtocolsFragment" android:label="@string/protocols" />
+    <fragment android:id="@+id/navigation_simulation" android:name="com.namib.explorer.ui.simulation.SimulationFragment" android:label="@string/simulation" />
+    <fragment android:id="@+id/navigation_expedition" android:name="com.namib.explorer.ui.expedition.ExpeditionFragment" android:label="@string/expedition" />
+</navigation>

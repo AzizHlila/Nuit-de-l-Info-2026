@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/navigation_command" android:icon="@drawable/ic_command" android:title="@string/star_command" />
+    <item android:id="@+id/navigation_protocols" android:icon="@drawable/ic_checklist" android:title="@string/protocols" />
+    <item android:id="@+id/navigation_simulation" android:icon="@drawable/ic_simulation" android:title="@string/simulation" />
+    <item android:id="@+id/navigation_expedition" android:icon="@drawable/ic_expedition" android:title="@string/expedition" />
+</menu>
