@@ -1,0 +1,1 @@
+import{h as e,i as t}from"./index-DyIGr3DA.js";var n=e();function r({children:e,className:r}){return(0,n.jsx)(`span`,{className:t(`inline-flex items-center rounded-full border border-border px-2.5 py-0.5 font-mono text-sm uppercase tracking-wide text-muted`,r),children:e})}export{r as t};

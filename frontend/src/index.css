@@ -1,0 +1,474 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: #090d12;
+  --color-panel: #101720;
+  --color-card: #151f2a;
+  --color-border: #273442;
+  --color-foreground: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-accent: #f59e0b;
+  --color-safe: #22c55e;
+  --color-warning: #f59e0b;
+  --color-critical: #ef4444;
+  --color-info: #38bdf8;
+
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+  }
+}
+
+/* Expedition map: OpenStreetMap tiles are inverted into the dark console palette. */
+.namib-map {
+  background: var(--color-background);
+  font-family: var(--font-sans);
+}
+
+.namib-map-frame[data-base-layer='street'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.8);
+}
+
+.namib-map-frame[data-base-layer='satellite'] .leaflet-tile-pane,
+.namib-map-frame[data-base-layer='terrain'] .leaflet-tile-pane {
+  filter: saturate(0.7) brightness(0.8);
+}
+
+.namib-map .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--color-panel) 85%, transparent);
+  color: var(--color-muted);
+}
+
+.namib-map .leaflet-control-attribution a {
+  color: var(--color-info);
+}
+
+.namib-map .leaflet-control-zoom a {
+  background: var(--color-panel);
+  border-color: var(--color-border);
+  color: var(--color-foreground);
+}
+
+.namib-map .leaflet-popup-content-wrapper,
+.namib-map .leaflet-popup-tip {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground);
+}
+
+.namib-map .leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.namib-popup-body p + p {
+  margin-top: 0.25rem;
+}
+
+.namib-popup-tag {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.namib-marker {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-foreground);
+  border-radius: 9999px;
+  background: var(--color-background);
+  box-shadow: 0 0 0 2px var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.namib-marker--habitat {
+  width: 18px;
+  height: 18px;
+  border-color: var(--color-accent);
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+.namib-marker--water {
+  border-color: var(--color-info);
+}
+
+.namib-marker--solar {
+  border-color: var(--color-warning);
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+
+.namib-marker--equipment {
+  border-color: var(--color-safe);
+  border-radius: 3px;
+}
+
+.namib-marker--waypoint {
+  width: 10px;
+  height: 10px;
+  border-color: var(--color-muted);
+}
+
+.namib-marker--helisurface {
+  width: 24px;
+  height: 24px;
+  border-color: var(--color-info);
+  color: var(--color-info);
+}
+
+.namib-marker--explorer {
+  border-color: var(--color-safe);
+  background: var(--color-safe);
+}
+
+.namib-marker--contact {
+  border-color: var(--color-critical);
+  background: var(--color-critical);
+}
+
+.namib-marker--explorer.is-moving::before,
+.namib-marker--contact::before {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  content: '';
+  opacity: 0.6;
+  animation: namib-pulse 2s ease-out infinite;
+}
+
+.namib-marker--explorer::before {
+  color: var(--color-safe);
+}
+
+.namib-marker--contact::before {
+  color: var(--color-critical);
+}
+
+.namib-route {
+  stroke: var(--color-info);
+  stroke-dasharray: 8 8;
+}
+
+.namib-accuracy {
+  stroke: var(--color-safe);
+  fill: var(--color-safe);
+}
+
+.namib-route-swatch {
+  display: inline-block;
+  width: 24px;
+  border-top: 2px dashed var(--color-info);
+}
+
+@keyframes namib-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.namib-marker--qrx16 {
+  border-color: var(--color-safe);
+  border-radius: 4px;
+  color: var(--color-safe);
+}
+
+.namib-marker--ch2019 {
+  border-color: var(--color-foreground);
+  border-radius: 4px;
+  background: var(--color-card);
+  color: var(--color-foreground);
+}
+
+.namib-marker.is-warning {
+  border-color: var(--color-warning);
+}
+
+.namib-marker.is-critical {
+  border-color: var(--color-critical);
+}
+
+.namib-marker.is-info {
+  border-color: var(--color-info);
+}
+
+.namib-marker.is-selected {
+  box-shadow:
+    0 0 0 2px var(--color-background),
+    0 0 0 4px var(--color-foreground);
+}
+
+.namib-marker--explorer.is-info {
+  border-color: var(--color-info);
+  background: var(--color-info);
+}
+
+.namib-marker--explorer.is-warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning);
+}
+
+.namib-marker-wrap--tracked {
+  transition: transform 120ms linear;
+}
+
+.namib-route-completed {
+  stroke: var(--color-info);
+  stroke-dasharray: none;
+}
+
+/* The leg the explorer is walking right now: brighter and unbroken. */
+.namib-route-active {
+  stroke: var(--color-accent);
+  stroke-dasharray: none;
+}
+
+/* Distance rings around camp. */
+.namib-ring {
+  stroke: var(--color-border);
+  stroke-dasharray: 1 5;
+}
+
+.namib-ring-label span {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--color-panel) 80%, transparent);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translate(50%, -50%);
+}
+
+/* Storm cell: a dust-coloured disc whose centre the engine moves downwind. */
+.namib-storm {
+  stroke: var(--color-warning);
+  fill: var(--color-warning);
+  opacity: 0.55;
+}
+
+.namib-storm.is-active {
+  opacity: 0.9;
+}
+
+.namib-storm.is-overhead {
+  stroke: var(--color-critical);
+  fill: var(--color-critical);
+}
+
+.namib-storm-arrow span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: var(--color-warning);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  transition: transform 400ms ease;
+}
+
+.namib-storm-arrow .is-active {
+  color: var(--color-critical);
+}
+
+/* Robot trails: where the machines have actually been. */
+.namib-trail {
+  stroke-dasharray: 4 4;
+}
+
+.namib-trail--qrx16 {
+  stroke: var(--color-safe);
+}
+
+.namib-trail--ch2019 {
+  stroke: var(--color-foreground);
+}
+
+.namib-patrol-ring {
+  stroke: var(--color-foreground);
+  opacity: 0.35;
+}
+
+/* Off-map radio contacts are direction lines, not pins. */
+.namib-contact-line {
+  stroke: var(--color-muted);
+  opacity: 0.7;
+}
+
+.namib-contact-line--ok {
+  stroke: var(--color-safe);
+}
+
+.namib-contact-line--critical {
+  stroke: var(--color-critical);
+}
+
+.namib-bearing-line {
+  stroke: var(--color-safe);
+  opacity: 0.65;
+}
+
+.namib-north-arrow {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-panel) 90%, transparent);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.namib-map .leaflet-control-scale-line {
+  border-color: var(--color-border);
+  background: color-mix(in oklab, var(--color-panel) 85%, transparent);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+}
+
+.namib-route-swatch--solid {
+  border-top-style: solid;
+}
+
+.namib-zone--heat {
+  stroke: var(--color-warning);
+  fill: var(--color-warning);
+}
+
+.namib-zone--storm {
+  stroke: var(--color-muted);
+  fill: var(--color-muted);
+}
+
+.namib-zone--security {
+  stroke: var(--color-critical);
+  fill: var(--color-critical);
+}
+
+.namib-zone--restricted {
+  stroke: var(--color-critical);
+  fill: var(--color-critical);
+  stroke-dasharray: 4 6;
+}
+
+.namib-zone-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+
+.namib-zone-swatch--heat {
+  border-color: var(--color-warning);
+  background: color-mix(in oklab, var(--color-warning) 25%, transparent);
+}
+
+.namib-zone-swatch--storm {
+  border-color: var(--color-muted);
+  background: color-mix(in oklab, var(--color-muted) 25%, transparent);
+}
+
+.namib-zone-swatch--security {
+  border-color: var(--color-critical);
+  background: color-mix(in oklab, var(--color-critical) 25%, transparent);
+}
+
+.namib-zone-swatch--restricted {
+  border-color: var(--color-critical);
+  border-style: dashed;
+  background: transparent;
+}
+
+/* Legend line swatches for the route legs, trails and guide lines. */
+.namib-line-swatch {
+  display: inline-block;
+  width: 22px;
+  border-top: 2px solid var(--color-muted);
+}
+
+.namib-line-swatch--completed {
+  border-top-color: var(--color-info);
+}
+
+.namib-line-swatch--active {
+  border-top-color: var(--color-accent);
+}
+
+.namib-line-swatch--planned {
+  border-top-color: var(--color-info);
+  border-top-style: dashed;
+}
+
+.namib-line-swatch--ring {
+  border-top-color: var(--color-border);
+  border-top-style: dotted;
+}
+
+.namib-line-swatch--trail-mule {
+  border-top-color: var(--color-safe);
+  border-top-style: dashed;
+}
+
+.namib-line-swatch--trail-patrol {
+  border-top-color: var(--color-foreground);
+  border-top-style: dashed;
+}
+
+.namib-line-swatch--bearing {
+  border-top-color: var(--color-safe);
+  border-top-style: dotted;
+}
+
+.namib-line-swatch--contact {
+  border-top-color: var(--color-muted);
+  border-top-style: dotted;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .namib-marker::before {
+    animation: none;
+  }
+
+  .namib-marker-wrap--tracked {
+    transition: none;
+  }
+}
